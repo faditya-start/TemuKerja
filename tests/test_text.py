@@ -66,3 +66,8 @@ def test_word_normalization():
     tokens, hits = normalize_tokens(["cs", "yg", "warehouse", "admin", "intern"], WORDS)
     assert tokens == ["customerservice", "yang", "gudang", "admin", "magang"]
     assert len(hits) == 4
+
+
+def test_marketing_digital_word_order_normalized():
+    text, _ = normalize_phrases("magang marketing digital", PHRASES)
+    assert text == "magang digitalmarketing"

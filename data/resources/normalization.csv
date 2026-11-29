@@ -23,6 +23,7 @@ phrase,\bsocial\s+media\b,sosmed,campur bahasa
 phrase,\bmedia\s+sosial\b,sosmed,campur bahasa
 phrase,\bdigital\s+marketing\b,digitalmarketing,frasa
 phrase,\bpemasaran\s+digital\b,digitalmarketing,campur bahasa
+phrase,\bmarketing\s+digital\b,digitalmarketing,urutan kata terbalik (query Q11)
 word,cs,customerservice,singkatan
 word,olshop,onlineshop,singkatan
 word,remote,wfh,sinonim

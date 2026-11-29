@@ -30,7 +30,7 @@ Selain itu: entitas HTML di-decode, aksen dilipat (é → e), tanda baca berulan
 
 ## 3. Normalisasi
 
-Kamusnya ada di `data/resources/normalization.csv`: 24 aturan frasa dan 25 aturan kata. Aturan yang paling sering terpakai di korpus:
+Kamusnya ada di `data/resources/normalization.csv`: 25 aturan frasa dan 25 aturan kata. Aturan yang paling sering terpakai di korpus:
 
 | Bentuk normal | Pemakaian | Dari |
 | :-- | --: | :-- |
