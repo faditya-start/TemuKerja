@@ -1,0 +1,45 @@
+{
+  "_note": "Pemetaan category_scraped Glints -> 10 bidang (PRD §4.4). Kategori yang tidak tercantum tidak ikut sampling. Dipakai untuk sampling, filter, dan warna UI — BUKAN kunci relevansi.",
+  "bidang": {
+    "ADM": {
+      "label": "Administrasi & SDM",
+      "categories": ["Administrative & HR", "Administrative Staff", "Administrative", "Human Resources", "Human Resources Specialist & Assistant", "Recruiter", "Data Entry Clerk", "Receptionist", "Secretary", "General Affair", "Other Administrative Positions", "Other HR Positions", "Operations Assistant"]
+    },
+    "SLS": {
+      "label": "Sales & Business Development",
+      "categories": ["Sales", "Sales Operations", "Sales Representative", "Business Development", "Business Development & Sales", "Business Development Executive", "Field Collector", "Sales Promoter", "Direct Sales", "Sales Marketing", "Telemarketer", "Sales Assistant", "Sales Executive", "Account Manager", "Insurance Agent", "Education Sales", "Finance Sales", "Medical Sales", "Service Sales"]
+    },
+    "MKT": {
+      "label": "Marketing & Konten",
+      "categories": ["Marketing", "Marketing Professionals", "Digital Marketing Specialist", "Content Creator", "Livestreamer", "Arts, Media, & Communications", "Social Media Manager", "KOL Specialist", "Copywriter & Copyeditor", "Growth Marketing", "Videographer", "Film & Video Editor"]
+    },
+    "FIN": {
+      "label": "Akuntansi & Keuangan",
+      "categories": ["Accounting", "Accountant", "Tax Accountant", "Accounting Admin", "Accounting Staff", "Auditor"]
+    },
+    "CSR": {
+      "label": "Layanan Pelanggan & Ritel",
+      "categories": ["Customer Service", "Customer Service Representative", "Operations & Customer Service", "Retail", "Store Crew", "Cashier", "Host", "Call Center Agent", "Merchandiser", "Other Retail Positions", "Other Customer Service Positions", "E-Commerce Operations"]
+    },
+    "FNB": {
+      "label": "Makanan & Minuman",
+      "categories": ["Barista", "Kitchen Staff", "Chef", "Waitress & Waiter", "Food, Beverage & Restaurant", "Baker", "Bartender", "Pastry Chef", "Dishwasher", "Other Food, Beverage & Restaurant Positions"]
+    },
+    "LOG": {
+      "label": "Logistik & Gudang",
+      "categories": ["Storage", "Warehouse Clerk", "Supply Chain, Logistics & Transportation", "Supply Chain & Logistics", "Logistics Driver", "Driver / Motorcycle Courier", "Transportation", "Packing Worker", "Logistic Specialist", "Warehouse Controller", "Warehouse Checker", "Forklift Operator"]
+    },
+    "PRD": {
+      "label": "Produksi & Teknik",
+      "categories": ["Manufacturing & Production", "Production & Operations", "Production Worker", "Machine Operator", "Maintenance Engineer", "Technician & General Worker", "Mechanic", "Quality Inspector", "Quality & Safety", "Mechanical Design & Manufacturing", "Car Manufacturer", "Air-Conditioner Technician", "Electrical & Mechanical Engineer"]
+    },
+    "KES": {
+      "label": "Kesehatan & Kecantikan",
+      "categories": ["Healthcare", "Nurse", "Nursing & Medical Support", "Personal Care, Health & Beauty", "Nutrition & Rehabilitation", "Pharmacy", "Pharmacist", "Pharmacy Clerk", "Beautician", "Midwife", "Nutritionist", "Occupational Therapist", "Physiotherapist", "Dental Assistant"]
+    },
+    "EDU": {
+      "label": "Pendidikan & Pelatihan",
+      "categories": ["Teacher", "Education & Training", "Tutor", "English Teacher", "Math Teacher", "Special Training", "Educational Administration", "Educational Administrative Staff", "Vocational Training", "Trainer", "Instructor", "IT Trainer", "Coach"]
+    }
+  }
+}
