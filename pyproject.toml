@@ -1,0 +1,19 @@
+[project]
+name = "temukerja-ir"
+version = "0.1.0"
+description = "Mesin IR TemuKerja: Boolean, VSM (TF-IDF + cosine), BM25"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:starlette.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["node_modules", ".next"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

@@ -1,0 +1,4 @@
+# Runtime (dibundel ke Vercel Python Function) — jaga tetap kecil.
+fastapi==0.115.12
+pydantic==2.11.4
+PySastrawi==1.2.0
