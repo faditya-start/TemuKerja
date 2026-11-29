@@ -1,543 +1,1412 @@
-# **PRD – Mesin Pencari Lowongan Kerja (Information Retrieval, UAS)**
+# PRD — TemuKerja: Mesin Pencari Lowongan Kerja Level Pemula (Information Retrieval, UAS)
 
-Nov 30, 2026 · @Daffa
+| | |
+| :-- | :-- |
+| **Versi** | 2.0 (menggantikan v1.0 "Mesin Pencari Lowongan Kerja Bidang TI") |
+| **Tanggal** | 30 November 2026 |
+| **Pemilik** | Daffa (dan anggota kelompok — lihat §20) |
+| **Mata kuliah** | Sistem Temu Kembali Informasi — UPN "Veteran" Jakarta, S1 Informatika |
+| **Tema UAS** | Tema 4 — Job Information Retrieval |
+| **Target capaian** | **Sangat tinggi** (rubrik "Rekomendasi tingkat kompleksitas proyek") |
+| **Status** | Draf untuk disetujui sebelum implementasi |
 
-## **1\. Ringkasan dan Latar Belakang**
+> **Ringkasan perubahan dari v1.0**
+> 1. **Studi kasus diganti** dari "lowongan bidang TI" ke "lowongan level pemula lintas bidang". Hasil profiling dataset Glints (§4.2) menunjukkan judul "data analyst" muncul **0 kali** dan "programmer" **5 kali** dari 40.539 lowongan unik, jadi fokus TI tidak bisa dipenuhi. Dataset tetap `alflax77/glints-job-scraping`.
+> 2. **Stack diganti** dari React + Vite + FastAPI lokal ke **Next.js (frontend) + FastAPI sebagai Vercel Python Function**, sehingga bisa di-hosting di **Vercel** dalam satu proyek.
+> 3. **Target dinaikkan ke "sangat tinggi"**: ditambah **BM25** sebagai model pembanding, **ablasi preprocessing dan pembobotan**, **MAP, MRR, nDCG@10**, halaman **Bandingkan Model**, dan **penilaian relevansi langsung** di UI untuk demo dengan dosen.
+> 4. **Spesifikasi UI diperluas** dengan design system dan arah visual yang tidak monoton (§12).
+> 5. Ditambah aturan **git dan Conventional Commits** (§17), **deployment Vercel** (§15), dan **rencana pengujian** (§16).
 
-Proyek ini membangun mesin pencari lowongan kerja berbahasa Indonesia yang membandingkan **Boolean Retrieval** dan **Vector Space Model (TF-IDF \+ Cosine Similarity)** pada sekitar 300 lowongan nyata dari Glints. Antarmukanya memakai React dan backend-nya Python (FastAPI). Proyek ini memenuhi UAS Sistem Temu Kembali Informasi, tema 4 (Job Information Retrieval).
+---
 
-**Latar belakang.** Pencari kerja menghadapi ribuan lowongan dengan deskripsi panjang dan tidak seragam. Pencarian kata kunci biasa sering mengembalikan lowongan yang hanya kebetulan memuat kata query, dan pengguna tidak tahu mengapa sebuah lowongan ada di urutan atas. Pembobotan istilah (TF-IDF) dan pemeringkatan berbasis kemiripan vektor dapat mengurutkan lowongan menurut kedekatannya dengan kebutuhan pengguna, sekaligus menunjukkan alasan skornya.
+## Daftar Isi
 
-**Rumusan masalah**
+1. [Ringkasan dan Latar Belakang](#1-ringkasan-dan-latar-belakang)
+2. [Tujuan, Non-Goals, Anti-Goals, Kriteria Keberhasilan](#2-tujuan-non-goals-anti-goals-kriteria-keberhasilan)
+3. [Judul Proyek dan Studi Kasus](#3-judul-proyek-dan-studi-kasus)
+4. [Dataset](#4-dataset)
+5. [Pengguna dan User Stories](#5-pengguna-dan-user-stories)
+6. [Functional Requirements — Mesin IR](#6-functional-requirements--mesin-ir)
+7. [Contoh Perhitungan Manual (Fixture Validasi)](#7-contoh-perhitungan-manual-fixture-validasi)
+8. [Rencana Evaluasi](#8-rencana-evaluasi)
+9. [Eksperimen Tambahan (Capaian Sangat Tinggi)](#9-eksperimen-tambahan-capaian-sangat-tinggi)
+10. [Arsitektur dan Tech Stack](#10-arsitektur-dan-tech-stack)
+11. [Spesifikasi API](#11-spesifikasi-api)
+12. [Desain UI/UX](#12-desain-uiux)
+13. [Non-Functional Requirements](#13-non-functional-requirements)
+14. [Struktur Repo](#14-struktur-repo)
+15. [Deployment ke Vercel](#15-deployment-ke-vercel)
+16. [Strategi Pengujian](#16-strategi-pengujian)
+17. [Alur Kerja Git dan Conventional Commits](#17-alur-kerja-git-dan-conventional-commits)
+18. [Milestone Implementasi](#18-milestone-implementasi)
+19. [Pemetaan Rubrik dan Checklist Ketentuan UAS](#19-pemetaan-rubrik-dan-checklist-ketentuan-uas)
+20. [Luaran, Timeline, dan Pembagian Peran](#20-luaran-timeline-dan-pembagian-peran)
+21. [Risiko dan Mitigasi](#21-risiko-dan-mitigasi)
+22. [Etika, Lisensi, dan Pengungkapan AI](#22-etika-lisensi-dan-pengungkapan-ai)
+23. [Pertanyaan Terbuka dan Keputusan yang Diambil](#23-pertanyaan-terbuka-dan-keputusan-yang-diambil)
+24. [Glosarium](#24-glosarium)
+25. [Referensi](#25-referensi)
 
-1. Bagaimana menyiapkan teks lowongan (campuran Indonesia dan Inggris, banyak simbol dan poin) agar layak diindeks?  
-2. Bagaimana Boolean Retrieval dan VSM mengambil serta mengurutkan lowongan untuk query yang sama?  
-3. Seberapa baik tiap model, diukur dengan Precision@5, Precision@10, Recall@10, dan MAP pada minimal 10 query uji?  
-4. Pilihan preprocessing dan pembobotan mana (stemming, stopword, varian TF dan IDF) yang paling memengaruhi kualitas hasil?
+---
 
-**Ruang lingkup**
+## 1. Ringkasan dan Latar Belakang
 
-* Termasuk: pengumpulan dan pembersihan dataset, preprocessing, indeks terbalik, Boolean (AND, OR, NOT), VSM, ranking Top-5 dan Top-10, evaluasi dengan relevance judgment, antarmuka web, laporan, video, dan presentasi.  
-* Tidak termasuk: crawling real-time, akun pengguna, rekomendasi berbasis CV, model neural atau embedding sebagai model utama, dan deployment produksi.
+**TemuKerja** adalah mesin pencari lowongan kerja berbahasa Indonesia untuk **pencari kerja pemula**: lulusan SMA/SMK, D3, atau S1 yang baru lulus, dengan pengalaman 0–1 tahun, atau yang mencari magang. Korpusnya sekitar **400 lowongan nyata dari Glints** yang tersebar di 10 bidang pekerjaan. TemuKerja membandingkan tiga model retrieval yang **ditulis sendiri** di Python:
 
-## **2\. Tujuan, Non-Goals, dan Kriteria Keberhasilan**
+1. **Boolean Retrieval** (AND, OR, NOT, kurung),
+2. **Vector Space Model** (TF-IDF + Cosine Similarity),
+3. **Okapi BM25** (pembanding untuk capaian "sangat tinggi").
 
-Proyek dianggap berhasil bila seluruh syarat wajib UAS terpenuhi dan setiap angka evaluasi bisa dijelaskan sampai ke perhitungan manualnya.
+Aplikasinya adalah web app Next.js yang memanggil API Python (FastAPI) dan di-hosting di Vercel. Selain halaman pencarian, aplikasi punya halaman yang membuka "isi mesinnya": Lab Preprocessing, Hitung Manual (TF-IDF, cosine, dan BM25 langkah demi langkah), Bandingkan Model, Evaluasi, dan Dataset. Dengan begitu dosen bisa memeriksa setiap angka tanpa membuka kode.
 
-**Tujuan**
+### 1.1 Latar belakang
 
-* G1. Korpus lowongan yang bersih, bersumber jelas, dan minimal 100 dokumen (target 300).  
-* G2. Preprocessing lengkap (case folding, tokenisasi, stopword, stemming, normalisasi) dengan contoh sebelum dan sesudah.  
-* G3. Dua model retrieval yang ditulis sendiri: Boolean dan VSM (TF, IDF, TF-IDF, cosine).  
-* G4. Ranking dengan skor, Top-5 atau Top-10, dan tie-breaking yang deterministik.  
-* G5. Evaluasi dengan minimal 10 query, relevance judgment berkriteria, P@5, P@10, R@10, MAP, dan perbandingan Boolean vs VSM.  
-* G6. Aplikasi web yang bisa didemokan langsung dan dijalankan ulang dari README.
+Pencari kerja pemula adalah kelompok yang paling banyak melamar tapi paling sedikit pengalaman memilah lowongan. Deskripsi lowongan panjang, tidak seragam, bercampur Indonesia dan Inggris ("part time", "fresh graduate", "content creator"), dan penuh singkatan ("SMA/SMK", "SIM C", "min. 1 thn"). Pencarian kata kunci biasa punya dua masalah:
 
-**Non-goals**
+- **Terlalu kaku.** "admin gudang" tidak menemukan lowongan "staf administrasi gudang" karena beda bentuk kata.
+- **Tidak diperingkat.** Lowongan yang hanya sekali menyebut "gudang" di alamat kantor dianggap sama cocoknya dengan lowongan "Admin Gudang".
 
-* Bersaing dengan mesin pencari komersial dalam hal kecepatan atau cakupan data.  
-* Akurasi tinggi dengan cara apa pun. Hasil jujur dengan analisis lebih penting daripada angka bagus.
+Pembobotan istilah (TF-IDF, BM25) dan pemeringkatan berbasis kemiripan bisa mengurutkan lowongan menurut kedekatannya dengan kebutuhan pengguna, sekaligus menunjukkan **mengapa** sebuah lowongan ada di urutan atas.
 
-**Anti-goals (dianggap gagal walau aplikasinya jalan)**
+### 1.2 Rumusan masalah
 
-* Pembobotan dan cosine hanya memanggil TfidfVectorizer tanpa bisa dijelaskan.  
-* Evaluasi tanpa relevance judgment, atau kesimpulan hanya berbunyi "sistem berhasil berjalan".  
-* Dataset tanpa sumber, atau anggota yang tidak bisa menjelaskan modul milik anggota lain.
+1. Bagaimana menyiapkan teks lowongan (campuran Indonesia–Inggris, singkatan, karakter rusak hasil scraping) agar layak diindeks?
+2. Bagaimana Boolean Retrieval, VSM, dan BM25 mengambil serta mengurutkan lowongan untuk kebutuhan informasi yang sama?
+3. Seberapa baik tiap model, diukur dengan Precision@5, Precision@10, Recall@10, MAP, MRR, dan nDCG@10 pada 15 query uji?
+4. Tahap preprocessing dan varian pembobotan mana (normalisasi, stopword, stemming, varian TF/IDF, parameter BM25) yang paling memengaruhi kualitas hasil?
 
-**Kriteria keberhasilan terukur**
+### 1.3 Ruang lingkup
+
+**Termasuk:** pembentukan korpus dari dataset publik, preprocessing lengkap, indeks terbalik, Boolean, VSM, BM25, ranking Top-k dengan tie-breaking, evaluasi dengan relevance judgment, ablasi, aplikasi web di Vercel, README, materi pendukung laporan (tabel, diagram, contoh hitung manual), dan pengungkapan AI.
+
+**Tidak termasuk:** crawling real-time, akun dan login pengguna, unggah CV atau rekomendasi personal, model neural atau embedding sebagai model utama, database server, dan pembuatan video atau slide presentasi (dikerjakan kelompok; PRD hanya menyiapkan bahannya).
+
+---
+
+## 2. Tujuan, Non-Goals, Anti-Goals, Kriteria Keberhasilan
+
+Proyek dianggap berhasil bila seluruh syarat wajib UAS terpenuhi, setiap angka evaluasi bisa ditelusuri sampai ke perhitungan manualnya, dan aplikasi bisa dibuka dari URL Vercel saat presentasi.
+
+### 2.1 Tujuan
+
+| ID | Tujuan | Ketentuan UAS |
+| :-- | :-- | :-- |
+| G1 | Korpus ±400 lowongan level pemula yang bersih, tanpa duplikat, bersumber jelas, dan bisa dibentuk ulang dengan satu skrip (seed tetap) | C.4, E.1 |
+| G2 | Preprocessing lengkap (pembersihan, case folding, normalisasi, tokenisasi, stopword, stemming), dengan keluaran tiap tahap terlihat di UI | E.2 |
+| G3 | Tiga model retrieval yang ditulis sendiri: Boolean, VSM (TF, IDF, TF-IDF, cosine), dan BM25 | E.3, tingkat "sangat tinggi" |
+| G4 | Ranking dengan skor, Top-5 dan Top-10, serta tie-breaking yang deterministik dan terlihat di UI | E.4 |
+| G5 | Evaluasi 15 query dengan relevance judgment berkriteria: P@5, P@10, R@10, AP, MAP, MRR, nDCG@10, perbandingan Boolean vs VSM vs BM25, dan ablasi | E.5, tingkat "sangat tinggi" |
+| G6 | Aplikasi web dengan UI yang hidup dan tidak monoton, di-hosting di Vercel, dan bisa dijalankan lokal dari README | C.3, E.6, H.7 |
+| G7 | Riwayat git yang rapi dengan Conventional Commits sebagai bukti proses dan kontribusi | C.7, C.8 |
+
+### 2.2 Non-goals
+
+- Bersaing dengan mesin pencari komersial dalam hal kecepatan, skala, atau kesegaran data.
+- Mengejar angka evaluasi setinggi mungkin. Hasil yang jujur dengan analisis lebih penting daripada angka bagus.
+- Skalabilitas ke jutaan dokumen. Desainnya cukup untuk ratusan sampai beberapa ribu dokumen di memori.
+
+### 2.3 Anti-goals (dianggap gagal walau aplikasinya jalan)
+
+- Pembobotan dan cosine hanya memanggil `TfidfVectorizer` atau `rank_bm25` tanpa bisa dijelaskan. Library seperti itu **hanya** boleh dipakai di unit test sebagai pembanding.
+- Evaluasi tanpa relevance judgment manusia, atau kesimpulan yang hanya berbunyi "sistem berhasil berjalan".
+- Label relevansi draf buatan AI dipakai di laporan tanpa diverifikasi anggota (lihat §8.4 dan §22).
+- UI yang cantik tapi menyembunyikan proses. Setiap skor harus bisa diklik sampai ke rinciannya.
+- Aplikasi yang hanya jalan di satu laptop.
+
+### 2.4 Kriteria keberhasilan terukur
 
 | Kriteria | Target | Cara memeriksa |
-| :---- | :---- | :---- |
-| Dokumen terindeks | ≥ 200 (target 300\) | GET /api/dataset/stats |
-| Query uji | ≥ 10 (target 12\) | berkas data/eval/queries.csv |
-| Cocok dengan hitung manual | selisih \< 0,000001 untuk 1 query × ≥ 3 dokumen | halaman Perhitungan Manual dan unit test |
-| Latensi pencarian | \< 500 ms di laptop biasa | log waktu respons API |
-| P@10 rata-rata VSM | ≥ 0,60 (target indikatif) | scripts/run\_evaluation.py |
-| Reproduksibilitas | clone, install, run dalam ≤ 5 perintah | uji di mesin anggota lain |
-| Penguasaan anggota | tiap anggota menjawab pertanyaan semua modul | simulasi tanya jawab sebelum presentasi |
+| :-- | :-- | :-- |
+| Dokumen terindeks | ≥ 300 (target 400) | `GET /api/stats`, halaman Dataset |
+| Query uji | ≥ 10 (target 15) | `data/eval/queries.csv` |
+| Kecocokan dengan hitung manual | selisih < 1e-6 untuk fixture §7 dan untuk 1 query × ≥ 3 dokumen korpus | `pytest tests/test_manual_calc.py`, halaman Hitung Manual |
+| Latensi pencarian (server, panas) | p95 < 300 ms | field `took_ms` di respons API |
+| Cold start Vercel | < 3 detik sampai respons pertama | uji manual setelah deploy |
+| Waktu muat halaman pertama | LCP < 2,5 detik di 4G | Lighthouse |
+| Lighthouse | Performance ≥ 85, Accessibility ≥ 95 | Lighthouse di URL produksi |
+| Cakupan tes modul `ir/` | ≥ 85% baris | `pytest --cov=ir` |
+| Reproduksibilitas | clone → jalan lokal dalam ≤ 5 perintah | uji di laptop anggota lain |
+| Kesepakatan anotator | Cohen's κ dilaporkan (target ≥ 0,6) | `scripts/run_evaluation.py` |
+| P@10 rata-rata model terbaik | ≥ 0,60 (patokan indikatif, bukan syarat) | halaman Evaluasi |
 
-Target P@10 hanya patokan awal. Bila tidak tercapai, laporan menganalisis penyebabnya dan tidak mengubah kriteria relevansi demi mengejar angka.
+Target P@10 hanya patokan awal. Bila tidak tercapai, laporan menganalisis penyebabnya. Kriteria relevansi tidak boleh diubah demi mengejar angka.
 
-## **3\. Judul Proyek dan Studi Kasus**
+---
 
-Judul yang direkomendasikan menyebut objek pencarian, algoritma utama, dan konteks penerapan, sesuai catatan di Bagian D ketentuan UAS:
+## 3. Judul Proyek dan Studi Kasus
 
-***Mesin Pencari Lowongan Kerja Bidang Teknologi Informasi Berbahasa Indonesia Menggunakan Boolean Retrieval dan Vector Space Model (TF-IDF dan Cosine Similarity) pada Data Lowongan Glints***
+### 3.1 Judul
 
-Judul alternatif bila fokus korpus berubah setelah profiling data:
+Sesuai catatan Bagian D ketentuan UAS, judul harus menyebut objek pencarian, algoritma utama, dan konteks penerapan:
 
-* Sistem Temu Kembali Lowongan Kerja Level Pemula dengan Perbandingan Boolean Retrieval dan VSM TF-IDF.  
-* Mesin Pencari Lowongan Kerja Berbasis Pemeringkatan Cosine Similarity dengan Penjelasan Skor per Istilah.
+> ***TemuKerja: Sistem Temu Kembali Lowongan Kerja Level Pemula Berbahasa Indonesia Menggunakan Boolean Retrieval, Vector Space Model (TF-IDF dan Cosine Similarity), dan Okapi BM25 pada Data Lowongan Glints***
 
-**Studi kasus.** Seorang lulusan baru (atau mahasiswa tingkat akhir) mencari lowongan berdasarkan posisi, keahlian, dan lokasi. Ia mengetik "data analyst sql" atau "frontend react jakarta", lalu ingin melihat lowongan paling cocok beserta alasannya. Pengguna lain bisa mengetik query Boolean seperti python AND backend AND NOT intern untuk menyaring secara tegas.
+Alternatif yang lebih pendek:
 
-**Mengapa fokus bidang TI.** Anggota kelompok paham peran seperti data analyst, data engineer, dan backend developer, sehingga penilaian relevansi lebih konsisten. Bidang ini juga punya query yang ambigu (misalnya "data"), yang memberi bahan analisis lebih kaya daripada korpus lintas bidang yang mudah dipisahkan. Bila lowongan TI di dataset kurang dari 300, korpus diperluas ke kategori terdekat (desain, digital marketing) pada Fase 0\.
+- *Mesin Pencari Lowongan Kerja untuk Lulusan Baru dengan Perbandingan Boolean Retrieval, VSM TF-IDF, dan BM25.*
+- *Pemeringkatan Lowongan Kerja Level Pemula Berbasis Cosine Similarity dan BM25 dengan Penjelasan Skor per Istilah.*
 
-**Pembeda dari kelompok lain pada tema yang sama.** Dataset yang sama bisa dipakai kelompok lain, jadi pembedanya harus ada di kerja kelompok sendiri:
+Sebelum mulai, periksa ke dosen atau daftar kelompok bahwa judul ini belum dipakai kelompok lain.
 
-1. Aturan sampling dan pembersihan korpus yang didokumentasikan sendiri (seed, filter, jumlah dokumen).  
-2. Query uji dan relevance judgment buatan sendiri, dengan kriteria tertulis.  
-3. Fitur khas: penjelasan kontribusi skor per istilah, filter lokasi dan level pengalaman, serta halaman perhitungan manual.
+### 3.2 Studi kasus
 
-Periksa ke dosen atau daftar kelompok bahwa judul ini belum dipakai kelompok lain sebelum mulai.
+**Rani**, 22 tahun, lulusan D3 Akuntansi di Bekasi, belum punya pengalaman kerja. Ia mengetik **"staff akuntansi pajak"** atau **"admin gudang bekasi"** dan ingin melihat lowongan yang paling cocok, beserta alasan kenapa lowongan itu ada di atas. **Bima**, lulusan SMK, ingin menyaring secara tegas: **`kurir AND motor AND NOT malam`**.
 
-## **4\. Dataset**
+### 3.3 Mengapa level pemula lintas bidang
 
-Sumber utama adalah dataset publik [alflax77/glints-job-scraping](https://huggingface.co/datasets/alflax77/glints-job-scraping) di Hugging Face: 75,7 ribu lowongan dari Glints, berlisensi MIT, berisi 12 kolom, dalam bahasa Indonesia dan Inggris (mayoritas Indonesia). Dari sana diambil sampel sekitar 300 lowongan (minimal 200 setelah pembersihan).
+- **Sesuai data.** Dataset berisi ±19 ribu baris dengan `experience_level = "0-1 years"` dan 1.811 baris `INTERNSHIP`, tersebar di bidang admin, sales, F&B, gudang, akuntansi, CS, dan lainnya (§4.2).
+- **Bahan analisis kaya.** Ada query yang ambigu lintas bidang ("admin" bisa admin gudang, admin keuangan, atau admin online shop), istilah campur bahasa ("part time" vs "paruh waktu"), dan singkatan ("CS", "SPG", "SIM C"). Ini bahan bagus untuk analisis kesalahan ranking dan ablasi normalisasi.
+- **Relevansi bisa dinilai mahasiswa.** Peran-peran ini mudah dipahami semua anggota, sehingga penilaian relevansi lebih konsisten.
 
-**Pemetaan kolom ke skema korpus**
+### 3.4 Pembeda dari kelompok lain
 
-| Kolom sumber | Dipakai sebagai | Catatan |
-| :---- | :---- | :---- |
-| job\_title | title | diindeks; kandidat bobot lebih tinggi (fitur opsional) |
-| job\_responsibilities, job\_requirements | body | inti teks yang diindeks |
-| company\_name | company | ditampilkan, tidak diindeks |
-| location, experience\_level, job\_type, education\_req | metadata filter | ditampilkan dan dipakai sebagai filter UI |
-| salary\_range, posted\_date | metadata | tampilan dan tie-breaking (tanggal terbaru) |
-| source\_platform, category\_scraped | provenance dan sampling | tidak dipakai sebagai kunci relevansi, agar evaluasi tidak melingkar |
+Kelompok lain bisa saja memakai dataset yang sama. Pembedanya ada di kerja kelompok sendiri:
 
-Setiap dokumen mendapat doc\_id (JOB-001 dan seterusnya). Teks yang diindeks adalah title \+ responsibilities \+ requirements.
+1. Aturan sampling (10 bidang × 40 dokumen, level pemula, seed 42) yang didokumentasikan.
+2. Kamus normalisasi khusus domain lowongan pemula (§6.1.3).
+3. Query uji dan relevance judgment buatan sendiri dengan kriteria tertulis.
+4. Fitur khas: penjelasan kontribusi skor per istilah, Bandingkan Model tiga kolom, penilaian relevansi langsung di UI, dan Hitung Manual interaktif.
 
-**Pipeline pembentukan korpus** (dijalankan scripts/build\_dataset.py, seed tetap 42\)
+---
 
-1. Unduh snapshot, simpan di data/raw/ bersama tanggal unduh dan hash berkas.  
-2. Profiling: nilai kosong, panjang teks, proporsi bahasa, duplikat.  
-3. Filter: buang baris tanpa judul atau isi, teks di bawah 80 kata, dan duplikat (judul \+ perusahaan).  
-4. Sampling acak dengan seed tetap pada bidang studi kasus, sampai sekitar 300 dokumen.  
-5. Hapus data pribadi di teks (email, nomor telepon, tautan kontak).  
-6. Simpan data/processed/corpus.csv dan 5 contoh dokumen sebelum dan sesudah preprocessing untuk laporan.
+## 4. Dataset
 
-**Hal yang belum terverifikasi.** Angka dan kolom di atas dibaca dari halaman Hugging Face. Isi baris sebenarnya belum diunduh karena akses jaringan sesi ini terbatas, dan dataset card tidak terbaca, jadi periode dan metode scraping belum diketahui. Keduanya wajib dicek di Fase 0 dan ditulis di Bab III laporan. Lisensi MIT milik pengunggah dataset tidak otomatis menghapus syarat penggunaan Glints atas konten aslinya. Laporan harus menyebut bahwa data dipakai untuk keperluan akademik nonkomersial, dan yang diserahkan sebaiknya hanya sampel ditambah tautan sumber (diizinkan oleh butir F.1 ketentuan UAS).
+### 4.1 Sumber
 
-**Alternatif bila sumber utama bermasalah**
+| Atribut | Nilai |
+| :-- | :-- |
+| Nama | Glints Indonesia Job Postings — [`alflax77/glints-job-scraping`](https://huggingface.co/datasets/alflax77/glints-job-scraping) |
+| Lisensi (dataset card) | MIT |
+| Cara memuat | `from datasets import load_dataset; ds = load_dataset("alflax77/glints-job-scraping")` |
+| Berkas | `glints_dataset.csv`, 98.468.638 byte (≈ 98 MB), satu split `train` |
+| Jumlah baris | **75.748** (tercatat di dataset viewer dan sudah diverifikasi dengan mengunduh berkasnya) |
+| Bahasa | Indonesia (mayoritas) dan Inggris |
+| Metode pengumpulan (dataset card) | Scraping Glints Indonesia untuk mata kuliah *Analitik Big Data*: reverse-engineering endpoint GraphQL tidak resmi dan parsing HTML dengan BeautifulSoup4 |
+| Catatan dari card | "dataset contains multiple duplicate data as the jobs may fall into multiple job categories" |
 
-| Alternatif | Ukuran dan lisensi | Penilaian |
-| :---- | :---- | :---- |
-| [RantiRepo/job-classification-dataset](https://huggingface.co/datasets/RantiRepo/job-classification-dataset) | 8.584 baris (kolom title, desc, label); lisensi tidak tercantum | Tidak dipilih: dataset card kosong dan label tidak dijelaskan, sehingga sumbernya sulit dipertanggungjawabkan |
-| [Job Skill Requirements, Indonesian IT Sector (Mendeley)](https://data.mendeley.com/datasets/zzy8v7ggkz) | CC BY 4.0 | Tidak cocok sebagai korpus: satu baris berisi satu keterampilan, bukan satu lowongan utuh |
-| LinkedIn Job Postings (Kaggle, arshkon) | sekitar 124 ribu baris, berbahasa Inggris; lisensi harus dicek di halaman Kaggle | Cadangan berbahasa Inggris; stopword dan stemmer harus diganti ke bahasa Inggris |
+### 4.2 Hasil profiling (diverifikasi 30 Nov 2026)
 
-## **5\. Pengguna dan User Stories**
+Profiling dilakukan dengan mengunduh `glints_dataset.csv` lalu membacanya dengan Python. Angka ini menjadi dasar keputusan di PRD.
 
-Aplikasi melayani dua peran: pencari kerja pemula sebagai pengguna produk, dan dosen penguji sebagai pengguna saat demo. Yang kedua menentukan banyak fitur P0, karena dosen berhak memberi query baru dan meminta bukti perhitungan.
+| Hal | Temuan | Konsekuensi desain |
+| :-- | :-- | :-- |
+| Kolom | 12: `job_title`, `company_name`, `location`, `job_type`, `experience_level`, `education_req`, `salary_range`, `job_requirements`, `job_responsibilities`, `posted_date`, `source_platform`, `category_scraped` | dipetakan di §4.3 |
+| Duplikat | 75.748 baris → **40.539** unik (kunci: judul + perusahaan + 200 karakter pertama deskripsi) | dedup wajib sebelum sampling |
+| `category_scraped` | 258 kategori; terbesar Customer Service (1.740), Administrative & HR (1.650), Housekeeping & Welfare (1.560) | dikelompokkan ke 10 bidang (§4.4) |
+| Lowongan TI | judul "data analyst" **0**, "programmer" **5**, "IT support" 17; "developer" 683, tetapi hampir semuanya *Business Development* | **studi kasus TI dibatalkan** dan diganti level pemula |
+| `experience_level` | 1-3 years 45.053; **0-1 years 19.149**; 3-5 years 6.439; 0-50 years 3.616; lainnya < 1.400 | filter utama: `0-1 years` |
+| `job_type` | FULL_TIME 63.536; CONTRACT 6.590; PART_TIME 1.972; PROJECT_BASED 1.839; **INTERNSHIP 1.811** | INTERNSHIP ikut disertakan; dipakai sebagai filter UI |
+| `education_req` | HIGH_SCHOOL 42.585; BACHELOR_DEGREE 16.477; DIPLOMA 12.478; lainnya kecil | filter UI dan metadata |
+| `job_responsibilities` | 1.103 kosong; median ±887 karakter (±117 kata); maksimum 9.652 karakter | buang yang kosong atau < 60 kata |
+| `job_requirements` | daftar tag keahlian dipisah koma, median 70 karakter (contoh: "Sales and Marketing, Communication Skills, …") | diindeks dan sangat informatif |
+| `salary_range` | 9.705 kosong; juga ada string `"None"` | ditampilkan bila ada; `"None"` dianggap kosong |
+| `posted_date` | ISO 8601, sebagian besar Mei–Juni 2026 | tie-breaking dan tampilan "diposting X hari lalu" |
+| Kualitas teks | ada karakter pengganti `U+FFFD` ("21�30 tahun"), bullet, dan teks tanpa jeda baris | ditangani di tahap pembersihan (§6.1) |
+| Ketidakcocokan metadata | card menulis `size_categories: 1K<n<10K`, padahal berkasnya berisi 75.748 baris | dicatat di Bab III laporan sebagai catatan kualitas sumber |
+
+### 4.3 Pemetaan kolom ke skema korpus
+
+| Kolom sumber | Kolom korpus | Diindeks? | Catatan |
+| :-- | :-- | :-- | :-- |
+| — | `doc_id` | — | `JOB-0001` … `JOB-0400`, urut setelah sampling (stabil karena seed tetap) |
+| `job_title` | `title` | ya | bobot judul ×2 dibandingkan di eksperimen §9 (bukan default) |
+| `job_requirements` | `skills` | ya | dipisah koma, juga ditampilkan sebagai chip |
+| `job_responsibilities` | `description` | ya | isi utama |
+| `company_name` | `company` | tidak | ditampilkan |
+| `location` | `location` | tidak | filter UI |
+| `job_type` | `job_type` | tidak | filter UI (FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP, PROJECT_BASED) |
+| `experience_level` | `experience` | tidak | metadata |
+| `education_req` | `education` | tidak | filter UI |
+| `salary_range` | `salary` | tidak | tampilan; `"None"` → kosong |
+| `posted_date` | `posted_at` | tidak | tie-breaking (c) |
+| `category_scraped` | `category_raw` | tidak | provenance |
+| (turunan) | `bidang` | tidak | salah satu dari 10 bidang (§4.4); untuk sampling, filter, dan warna UI, **tidak** dipakai sebagai kunci relevansi supaya evaluasi tidak melingkar |
+| (turunan) | `text` | — | `title + "\n" + skills + "\n" + description`, teks yang diindeks |
+
+### 4.4 Sepuluh bidang dan aturan sampling
+
+| Kode | Bidang | Contoh `category_scraped` yang dipetakan |
+| :-- | :-- | :-- |
+| ADM | Administrasi & SDM | Administrative & HR, Administrative Staff, Administrative, Human Resources, Recruiter, Data Entry Clerk |
+| SLS | Sales & Business Development | Sales, Sales Operations, Sales Representative, Business Development (& Sales/Executive), Field Collector |
+| MKT | Marketing & Konten | Marketing, Marketing Professionals, Digital Marketing Specialist, Content Creator, Livestreamer, Arts Media & Communications |
+| FIN | Akuntansi & Keuangan | Accounting, Accountant, Tax Accountant |
+| CSR | Layanan Pelanggan & Ritel | Customer Service (Representative), Operations & Customer Service, Retail, Store Crew, Cashier, Host |
+| FNB | Makanan & Minuman | Barista, Kitchen Staff, Chef, Waitress & Waiter, Food Beverage & Restaurant |
+| LOG | Logistik & Gudang | Storage, Warehouse Clerk, Supply Chain Logistics & Transportation, Logistics Driver, Driver / Motorcycle Courier |
+| PRD | Produksi & Teknik | Manufacturing & Production, Production & Operations, Machine Operator, Maintenance Engineer, Technician & General Worker, Mechanic |
+| KES | Kesehatan & Kecantikan | Healthcare, Nurse, Nursing & Medical Support, Personal Care Health & Beauty, Nutrition & Rehabilitation |
+| EDU | Pendidikan & Pelatihan | Teacher, Education & Training, IT Trainer |
+
+Pemetaan lengkap disimpan di `data/resources/bidang_map.json` dan difinalkan di Milestone M1. Kategori yang tidak terpetakan tidak ikut sampling.
+
+**Pipeline `scripts/build_dataset.py`** (deterministik, `SEED = 42`):
+
+1. **Unduh** lewat `datasets.load_dataset("alflax77/glints-job-scraping")`. Bila gagal, pakai fallback unduhan langsung `resolve/main/glints_dataset.csv`. Simpan salinan ke `data/raw/glints_dataset.csv` (diabaikan git), lalu tulis `data/raw/SOURCE.json` berisi URL, tanggal unduh, SHA-256, dan jumlah baris (di-commit).
+2. **Profiling**: tulis `data/processed/profile.json` (nilai kosong, distribusi, panjang teks) untuk halaman Dataset dan Bab III.
+3. **Bersihkan**: buang baris dengan judul kosong, deskripsi kosong, atau deskripsi < 60 kata; ubah `salary_range == "None"` menjadi kosong.
+4. **Dedup**: kunci = `lower(title) | lower(company) | sha1(normalize_ws(description))`. Simpan baris pertama dan gabungkan `category_raw` dari baris duplikat.
+5. **Filter level pemula**: `experience_level == "0-1 years"` **atau** `job_type == "INTERNSHIP"`.
+6. **Petakan bidang** dengan `bidang_map.json`.
+7. **Sampling berstrata**: 40 dokumen per bidang (`random.Random(SEED)`). Bila sebuah bidang kurang dari 40, kekurangannya diisi merata dari bidang lain, dan jumlah akhir per bidang dicatat.
+8. **Anonimisasi**: hapus email, nomor telepon/WhatsApp, dan URL dari teks; ganti dengan token `[kontak]`.
+9. **Simpan** `data/processed/corpus.csv` (UTF-8, di-commit, ±400 baris) dan `data/processed/samples_before_after.json` (5 contoh untuk laporan, E.1.5).
+
+Semua angka hasil (jumlah per tahap filter) dicetak ke konsol dan disimpan di `data/processed/build_log.json` agar bisa dikutip di laporan.
+
+### 4.5 Alternatif bila sumber bermasalah
+
+| Alternatif | Penilaian |
+| :-- | :-- |
+| Snapshot `data/raw/` milik kelompok | dipakai bila dataset di Hugging Face dihapus; SHA-256 di `SOURCE.json` membuktikan berkasnya sama |
+| [RantiRepo/job-classification-dataset](https://huggingface.co/datasets/RantiRepo/job-classification-dataset) | tidak dipilih: dataset card kosong dan lisensi tidak tercantum |
+| LinkedIn Job Postings (Kaggle) | cadangan terakhir: berbahasa Inggris, jadi stopword dan stemmer harus diganti |
+
+---
+
+## 5. Pengguna dan User Stories
+
+Aplikasi melayani tiga peran:
+
+- **Pencari kerja pemula** sebagai pengguna produk,
+- **Dosen penguji** sebagai pengguna saat demo, yang berhak memberi query baru dan meminta bukti perhitungan,
+- **Anggota kelompok** sebagai pengembang dan anotator.
 
 | ID | Sebagai | Saya ingin | Agar | Prioritas |
-| :---- | :---- | :---- | :---- | :---- |
-| US1 | Pencari kerja | mengetik query bebas dan memilih metode pencarian | melihat lowongan terurut beserta skor dan peringkat | P0 |
-| US2 | Pencari kerja | memakai query Boolean dengan AND, OR, NOT, dan kurung | menyaring lowongan secara tegas | P0 |
+| :-- | :-- | :-- | :-- | :-- |
+| US1 | Pencari kerja | mengetik query bebas dan memilih metode (Boolean / VSM / BM25) | melihat lowongan terurut beserta skor dan peringkat | P0 |
+| US2 | Pencari kerja | memakai query Boolean dengan AND, OR, NOT, dan kurung (juga DAN/ATAU/BUKAN) | menyaring lowongan secara tegas | P0 |
 | US3 | Pencari kerja | memilih Top-5 atau Top-10 | mengatur banyaknya hasil | P0 |
-| US4 | Pencari kerja | melihat kata query yang cocok dan kontribusi skor per istilah | paham mengapa sebuah lowongan di urutan atas | P1 |
-| US5 | Pencari kerja | menyaring menurut lokasi dan level pengalaman | mempersempit hasil | P1 |
-| US6 | Pencari kerja | membuka detail lengkap sebuah lowongan | menilai kecocokan | P1 |
+| US4 | Pencari kerja | melihat kata yang cocok (di-highlight) dan kontribusi skor per istilah | paham kenapa sebuah lowongan ada di atas | P0 |
+| US5 | Pencari kerja | menyaring menurut bidang, tipe pekerjaan, pendidikan, dan lokasi | mempersempit hasil | P1 |
+| US6 | Pencari kerja | membuka detail lengkap lowongan | menilai kecocokan | P1 |
 | US7 | Dosen | memasukkan query baru yang belum diuji | menguji sistem secara langsung | P0 |
-| US8 | Dosen | melihat tahapan preprocessing untuk teks apa pun | menilai implementasi preprocessing | P0 |
-| US9 | Dosen | melihat perhitungan TF, IDF, TF-IDF, dan cosine untuk satu query dan beberapa dokumen | memvalidasi implementasi VSM | P0 |
-| US10 | Dosen | melihat tabel P@5, P@10, R@10, MAP, dan perbandingan Boolean vs VSM | menilai evaluasi | P0 |
-| US11 | Anggota kelompok | menjalankan ulang seluruh evaluasi dengan satu perintah | hasil bisa direproduksi | P0 |
+| US8 | Dosen | melihat keluaran setiap tahap preprocessing untuk teks apa pun | menilai implementasi preprocessing | P0 |
+| US9 | Dosen | melihat TF, DF, IDF, bobot, norma, dot product, dan cosine (serta rincian BM25) untuk satu query dan beberapa dokumen | memvalidasi implementasi VSM | P0 |
+| US10 | Dosen | melihat tabel P@5, P@10, R@10, MAP, MRR, nDCG, perbandingan model, dan ablasi | menilai evaluasi | P0 |
+| US11 | Dosen | menandai hasil query baru sebagai relevan atau tidak dan langsung melihat P@5 serta P@10 | menguji kemampuan evaluasi saat presentasi (rekomendasi dosen di PDF) | P0 |
+| US12 | Dosen | melihat hasil Boolean, VSM, dan BM25 berdampingan untuk query yang sama | membandingkan model secara kualitatif | P1 |
+| US13 | Anggota | menjalankan ulang pembentukan dataset, indeks, dan seluruh evaluasi dengan satu perintah | hasil bisa direproduksi | P0 |
+| US14 | Anggota | menilai pool dokumen per query lewat CSV atau halaman anotasi lokal | menyusun qrels dengan cepat dan konsisten | P1 |
+| US15 | Siapa pun | membuka aplikasi dari URL publik di HP atau laptop | demo tanpa instalasi | P0 |
 
-**Arti prioritas.** P0 \= syarat wajib UAS. P1 \= penguat nilai dan kemudahan demo. P2 \= dikerjakan bila waktu tersisa: bobot lebih besar untuk judul, perluasan query dengan sinonim (misalnya "developer" dan "programmer"), pemeringkatan ulang hasil Boolean memakai skor VSM, dan ekspor hasil ke CSV.
+**Arti prioritas.** P0 = syarat wajib UAS atau syarat demo, dan tidak boleh dipotong. P1 = penguat nilai dan kemudahan demo. P2 = dikerjakan bila waktu tersisa: ekspor CSV hasil pencarian, perluasan query dengan sinonim, command palette (Ctrl+K), dan riwayat pencarian di localStorage.
 
-## **6\. Functional Requirements**
+---
 
-Semua algoritma inti (preprocessing, indeks, Boolean, TF-IDF, cosine, ranking, metrik) ditulis sendiri di Python. Library hanya dipakai untuk stemming, baca data, dan pengujian silang, sesuai butir C.6 ketentuan UAS.
+## 6. Functional Requirements — Mesin IR
 
-### **6.1 Preprocessing**
+**Prinsip utama.** Semua algoritma inti (preprocessing selain stemmer, indeks, Boolean, TF-IDF, cosine, BM25, ranking, metrik) **ditulis sendiri dalam Python murni** di paket `ir/`. Library hanya dipakai untuk stemming (PySastrawi), membaca data (`datasets`/`csv`), web API (FastAPI), dan **pengujian silang** (scikit-learn, `rank_bm25`) di folder `tests/`, sesuai butir C.6.
 
-Pipeline yang sama dipakai untuk dokumen dan query. Perbedaan perlakuan antara keduanya adalah sumber bug paling umum dan harus dihindari.
+Python murni dipilih alih-alih NumPy karena tiga alasan: setiap baris rumus bisa dibaca dan dijelaskan saat tanya jawab, ukuran bundle Vercel lebih kecil, dan dengan ±400 dokumen kecepatannya sudah lebih dari cukup.
+
+### 6.1 Preprocessing
+
+Pipeline yang **sama persis** dipakai untuk dokumen dan query, lewat satu fungsi `ir.preprocess.analyze(text, options)`. Setiap tahap bisa dimatikan lewat `options` untuk ablasi dan untuk Lab Preprocessing.
 
 | No | Tahap | Aturan | Pengaruh pada retrieval |
-| :---- | :---- | :---- | :---- |
-| 1 | Pembersihan | buang HTML, URL, email, nomor telepon, simbol poin (•, \-, \*), tanda baca berulang ("\!\!\!") | mencegah token sampah masuk ke indeks |
-| 2 | Case folding | ubah ke huruf kecil | "Python" dan "python" menjadi satu istilah |
-| 3 | Normalisasi | kamus normalization.csv: "front-end", "front end" menjadi frontend; "c++" menjadi cpp; "c\#" menjadi csharp; ".net" menjadi dotnet; "node.js" menjadi nodejs; singkatan umum ("s1", "d3", "fresh grad") diseragamkan | istilah TI yang mengandung simbol tidak hilang saat tokenisasi |
-| 4 | Tokenisasi | pisah pada spasi dan tanda baca; token alfanumerik dipertahankan (misalnya s1); angka murni dibuang | menentukan satuan istilah indeks |
-| 5 | Stopword removal | daftar Indonesia \+ Inggris (dasar dari NLTK atau Sastrawi) ditambah kata khas lowongan seperti "dibutuhkan", "segera", "lowongan" | mengurangi noise dan ukuran indeks; IDF kata umum sudah rendah, tetapi stopword tetap mempercepat dan merapikan |
-| 6 | Stemming | PySastrawi untuk semua token (versi 1.2.1, dukung Python 3.8 sampai 3.12) | "menguasai" dan "penguasaan" menjadi satu akar; recall naik, tetapi bisa menyatukan kata berbeda (over-stemming) |
+| :-- | :-- | :-- | :-- |
+| 1 | **Pembersihan** | decode entitas HTML; ganti `U+FFFD` dan tanda pisah aneh dengan spasi; hapus URL, email, dan nomor telepon; hapus bullet (•, ▪, -, *, ✓); rapikan spasi | mencegah token sampah ("21�30") masuk indeks |
+| 2 | **Case folding** | `str.lower()` | "Admin" dan "admin" jadi satu istilah |
+| 3 | **Normalisasi** | kamus frasa dan kata di `data/resources/normalization.csv`, dijalankan **sebelum** tokenisasi untuk frasa dan sesudahnya untuk kata (§6.1.3) | menyatukan variasi tulisan dan bahasa ("part time" = "paruh waktu") dan menyelamatkan istilah bersimbol |
+| 4 | **Tokenisasi** | regex `[a-z0-9]+`; token alfanumerik dipertahankan (s1, d3, sim); angka murni dibuang kecuali yang ada di whitelist kamus | menentukan satuan istilah |
+| 5 | **Stopword removal** | gabungan stopword Sastrawi (Indonesia) + daftar stopword Inggris (salinan daftar NLTK, disimpan sebagai berkas teks) + stopword domain (§6.1.4); semua disimpan di `data/resources/stopwords_*.txt` | mengurangi noise dan ukuran indeks |
+| 6 | **Stemming** | PySastrawi (algoritma Nazief–Adriani yang diperluas / ECS) dengan cache `lru_cache` per kata; token di `data/resources/stem_exceptions.txt` tidak di-stem | "melayani" dan "pelayanan" jadi "layan", sehingga recall naik; tetapi bisa terjadi over-stemming, misalnya "pengalaman" jadi "alam" (kasus ini diverifikasi di M2 dan dianalisis di laporan) |
 
-**Contoh ilustrasi** (hanya gambaran bentuk keluaran; keluaran aktual ditampilkan halaman Preprocessing Lab):
+#### 6.1.1 Keluaran yang dilacak
+
+`analyze()` mengembalikan objek `Analysis` berisi keluaran **setiap tahap** (teks bersih, hasil case folding, hasil normalisasi beserta daftar aturan yang terpakai, token, token yang dibuang sebagai stopword, dan pasangan token→stem). Halaman Lab Preprocessing dan respons `/api/search` (bagian `query_analysis`) memakai objek ini.
+
+#### 6.1.2 Contoh ilustrasi
+
+Contoh ini hanya menggambarkan bentuk keluaran. Keluaran aktual dari dokumen korpus ditampilkan di Lab Preprocessing dan disimpan di `samples_before_after.json`.
 
 | Tahap | Hasil |
-| :---- | :---- |
-| Teks mentah | Dibutuhkan Segera\!\!\! Junior Data Analyst (S1 Informatika) – menguasai SQL & Python. Lokasi: Jakarta Selatan. |
-| Pembersihan \+ case folding | dibutuhkan segera junior data analyst s1 informatika menguasai sql python lokasi jakarta selatan |
-| Tokenisasi | dibutuhkan, segera, junior, data, analyst, s1, informatika, menguasai, sql, python, lokasi, jakarta, selatan |
-| Stopword removal | junior, data, analyst, s1, informatika, menguasai, sql, python, jakarta, selatan |
-| Stemming | junior, data, analyst, s1, informatika, kuasa, sql, python, jakarta, selatan |
+| :-- | :-- |
+| Teks mentah | `Dibutuhkan Segera!!! Admin Gudang (Fresh Graduate) – Pria/Wanita usia 21�30 thn, min. SMA/SMK, bisa Part-Time. Hub: 0812-xxxx` |
+| Pembersihan | `Dibutuhkan Segera Admin Gudang Fresh Graduate Pria/Wanita usia 21 30 thn min. SMA/SMK bisa Part-Time. Hub:` |
+| Case folding | `dibutuhkan segera admin gudang fresh graduate pria/wanita usia 21 30 thn min. sma/smk bisa part-time. hub:` |
+| Normalisasi | `dibutuhkan segera admin gudang freshgraduate pria wanita usia 21 30 tahun minimal sma smk bisa parttime hub` |
+| Tokenisasi | `dibutuhkan, segera, admin, gudang, freshgraduate, pria, wanita, usia, tahun, minimal, sma, smk, bisa, parttime, hub` |
+| Stopword removal | `admin, gudang, freshgraduate, pria, wanita, usia, sma, smk, parttime` |
+| Stemming | `admin, gudang, freshgraduate, pria, wanita, usia, sma, smk, parttime` |
 
-Keputusan yang perlu dibuktikan lewat percobaan (Bab IV): apakah stemming menaikkan P@10 atau justru merusak istilah teknis berbahasa Inggris. Percobaan ini dijalankan sebagai ablasi (lihat Bagian 10). Bila terbukti merugikan, stemming Porter untuk dokumen berbahasa Inggris menjadi pekerjaan P2.
+#### 6.1.3 Kamus normalisasi (awal; diperluas setelah profiling M1)
 
-### **6.2 Indeks**
+| Variasi | Bentuk normal | Alasan |
+| :-- | :-- | :-- |
+| part time, part-time, parttime, paruh waktu | `parttime` | campur bahasa |
+| full time, full-time, penuh waktu | `fulltime` | campur bahasa |
+| fresh graduate, fresh grad, freshgrad, lulusan baru | `freshgraduate` | sinonim |
+| tanpa pengalaman, no experience, non pengalaman | `tanpapengalaman` | sinyal penting bagi pemula |
+| online shop, olshop, toko online | `onlineshop` | sinonim |
+| content creator, kreator konten | `contentcreator` | frasa |
+| customer service | `customerservice` | frasa ("cs" sendiri dinormalisasi hanya bila berdiri sendiri) |
+| spg, spb, spg/spb | `spg`, `spb` | pemisahan simbol |
+| sim a, sim c | `sima`, `simc` | token pendek yang bermakna |
+| sma/smk, sma / smk | `sma smk` | pemisahan simbol |
+| s1, d3, d4 | tetap | dipertahankan (alfanumerik) |
+| work from home, wfh, remote | `wfh` | sinonim |
+| yg, dgn, utk, thn, min., pengalaman min | yang, dengan, untuk, tahun, minimal | singkatan informal |
+| ms office, microsoft office | `msoffice` | frasa |
+| e-commerce, ecommerce | `ecommerce` | simbol |
 
-* Indeks terbalik: istilah → {doc\_id: tf}, ditambah df per istilah, panjang dokumen, dan daftar kosakata.  
-* Dibangun oleh scripts/build\_index.py, disimpan di data/index/ (JSON), dan dimuat saat backend menyala. Bila berkas belum ada, backend membangunnya sendiri.  
-* Indeks Boolean dan VSM memakai indeks yang sama, sehingga perbedaan hasil murni berasal dari model, bukan dari data.
+Setiap pemakaian aturan dicatat di `Analysis.normalization_hits`, sehingga UI bisa menampilkan "aturan normalisasi yang terpakai".
 
-### **6.3 Boolean Retrieval**
+#### 6.1.4 Stopword domain
 
-* Operator AND, OR, NOT (tidak peka huruf besar-kecil) dan tanda kurung. Prioritas: NOT, lalu AND, lalu OR. Dua istilah berdampingan tanpa operator dianggap AND.  
-* Evaluasi: tokenisasi query, ubah ke notasi postfix (algoritma shunting-yard), lalu hitung dengan operasi himpunan pada postings. AND \= irisan, OR \= gabungan, NOT \= semua dokumen dikurangi himpunan istilah itu.  
-* Setiap istilah query melewati preprocessing yang sama dengan dokumen. Bila sebuah istilah terbuang sebagai stopword, UI menampilkan pemberitahuan.  
-* Keluaran: himpunan dokumen yang memenuhi kondisi, jumlah total kecocokan, tanpa skor. Daftar diurutkan menurut doc\_id dan diberi label "tidak diperingkat"; Top-k hanya memotong tampilan.  
-* Kesalahan sintaks (kurung tidak seimbang, operator menggantung) menghasilkan pesan yang jelas, bukan error server.
+`lowongan, loker, dibutuhkan, segera, dicari, kualifikasi, persyaratan, syarat, deskripsi, pekerjaan, tanggung, jawab, job, description, requirements, responsibilities, pt, cv, tbk, perusahaan, kami, kandidat, pelamar, lamaran, apply, kirim, hub, hubungi, info, kontak, benefit*`
+
+> \* `benefit` dan kata sejenis tidak otomatis dibuang. Keputusannya diambil berdasarkan profiling DF di M1. Aturannya: kata dengan DF > 80% korpus menjadi kandidat stopword, lalu ditinjau manual dan dicatat di `docs/preprocessing-decisions.md`.
+
+#### 6.1.5 Keputusan yang dibuktikan lewat eksperimen
+
+Apakah stemming Sastrawi menaikkan atau justru menurunkan MAP, mengingat banyak istilah Inggris dan nama alat ("excel", "canva", "tiktok")? Apakah normalisasi frasa berpengaruh? Keduanya dijawab dengan ablasi di §9.
+
+### 6.2 Indeks
+
+- **Indeks terbalik**: `term → {doc_id: tf}`, ditambah `df[term]`, `doc_len[doc_id]` (jumlah token setelah preprocessing), `avgdl`, `N`, dan kosakata terurut.
+- **Prakomputasi VSM**: `idf[term]`, bobot TF-IDF per (term, doc) yang disimpan di postings, dan `doc_norm[doc_id]`.
+- **Prakomputasi BM25**: `idf_bm25[term]`. Komponen panjang dokumen dihitung saat query.
+- **Indeks per konfigurasi**: indeks utama (`default`) dipakai aplikasi. Indeks ablasi dibangun on-the-fly oleh skrip evaluasi dan tidak di-deploy.
+- **Format**: `data/index/default.json` (JSON terkompresi gzip bila > 2 MB) berisi metadata `config_hash`, `built_at`, `corpus_sha256`. Backend menolak memakai indeks yang `corpus_sha256`-nya tidak cocok dengan `corpus.csv`, dan memberi pesan untuk menjalankan `build_index.py`.
+- **Dibangun oleh** `scripts/build_index.py` dan di-commit, karena Vercel tidak menjalankan skrip Python saat build. Backend lokal bisa membangun ulang indeks bila berkasnya tidak ada.
+- Ketiga model memakai indeks yang sama, sehingga perbedaan hasil murni berasal dari model.
+
+### 6.3 Model 1 — Boolean Retrieval
+
+- **Operator**: `AND`, `OR`, `NOT` (tidak peka huruf besar-kecil), alias Indonesia `DAN`, `ATAU`, `BUKAN`, simbol alternatif `&&`, `||`, `!` / `-istilah`, serta tanda kurung.
+- **Prioritas**: `NOT` > `AND` > `OR`. Dua istilah berdampingan tanpa operator dianggap `AND`.
+- **Frasa** dalam tanda kutip (`"admin gudang"`) diperlakukan sebagai AND dari istilah-istilahnya. Pencocokan frasa posisional **tidak** didukung, dan hal ini dicatat sebagai keterbatasan.
+- **Algoritma**: lexer → validasi sintaks → konversi ke postfix (shunting-yard) → evaluasi stack dengan operasi himpunan pada postings: AND = irisan, OR = gabungan, NOT = himpunan semua dokumen dikurangi postings.
+- **Preprocessing istilah**: setiap operand melewati `analyze()` (normalisasi + stopword + stem). Bila sebuah operand habis jadi stopword, operand itu **dihapus beserta operatornya**, lalu UI menampilkan peringatan ("'yang' diabaikan karena stopword"). Bila satu operand menghasilkan beberapa token (misalnya kata majemuk setelah normalisasi), token-token itu digabung dengan AND.
+- **Kesalahan sintaks** (kurung tidak seimbang, operator menggantung, query kosong) menghasilkan `400` dengan `position` karakter yang salah, dan UI menggarisbawahi posisi itu.
+- **Keluaran**: himpunan dokumen yang memenuhi kondisi, `total_matches`, tanpa skor. Daftar diurutkan menurut `doc_id` naik dan diberi label "tidak diperingkat". Top-k hanya memotong tampilan.
+- **Opsi P1, "urutkan hasil Boolean dengan BM25"**: hasil Boolean di-rerank dengan skor BM25 dan diberi label jelas sebagai model hibrida, bukan Boolean murni.
 
 | Query Boolean | Arti |
-| :---- | :---- |
-| python AND backend | memuat kedua istilah |
-| marketing AND NOT sales | memuat marketing dan tidak memuat sales |
-| (frontend OR react) AND jakarta | salah satu dari frontend atau react, dan jakarta |
+| :-- | :-- |
+| `admin AND gudang` | memuat kedua istilah |
+| `barista OR (kitchen AND staff)` | barista, atau kitchen dan staff |
+| `kurir AND motor AND NOT malam` | kurir dan motor, tetapi tidak menyebut malam |
+| `"customer service" DAN onlineshop` | frasa ternormalisasi + alias Indonesia |
 
-**Keterbatasan yang wajib dijelaskan di laporan** (butir E.3): hasil bersifat ya atau tidak tanpa peringkat; satu kata salah ketik atau beda bentuk menghilangkan dokumen; tidak ada kecocokan sebagian; query kompleks sulit ditulis pengguna awam; NOT bisa membuang lowongan relevan; hasil bisa kosong atau terlalu banyak.
+**Keterbatasan yang wajib dijelaskan (E.3.3)**: hasilnya ya atau tidak tanpa peringkat; satu salah ketik atau beda bentuk kata menghilangkan dokumen; tidak ada kecocokan sebagian; query kompleks sulit ditulis pengguna awam; NOT bisa membuang lowongan relevan yang hanya menyebut kata itu sekali ("tidak ada shift malam"); hasil bisa kosong atau terlalu banyak. Halaman Bandingkan Model menampilkan contoh nyata untuk tiap keterbatasan.
 
-### **6.4 Vector Space Model**
+### 6.4 Model 2 — Vector Space Model (TF-IDF + Cosine)
 
-Bobot dan skor dihitung sendiri dengan NumPy. TfidfVectorizer hanya dipakai di unit test sebagai pembanding urutan hasil.
+**Rumus default** (dipakai di aplikasi dan fixture manual):
 
-w\_{t,d} \= tf\_{t,d} \\times idf\_t, \\qquad idf\_t \= \\log\_{10}\\frac{N}{df\_t}
+```
+tf(t,d)    = jumlah kemunculan t di d                    (TF mentah)
+idf(t)     = log10( N / df(t) )
+w(t,d)     = tf(t,d) × idf(t)
+w(t,q)     = tf(t,q) × idf(t)                            (IDF dari korpus)
+cos(q,d)   = Σ_t w(t,q)·w(t,d)  /  ( √Σ_t w(t,q)²  ·  √Σ_t w(t,d)² )
+```
 
-\\cos(q,d) \= \\frac{\\sum\_t w\_{t,q}\\, w\_{t,d}}{\\sqrt{\\sum\_t w\_{t,q}^2}\\;\\sqrt{\\sum\_t w\_{t,d}^2}}
+**Varian untuk ablasi** (dipilih lewat `VSMConfig`):
 
-* TF bawaan adalah jumlah kemunculan mentah. Varian 1 \+ log10(tf) tersedia lewat konfigurasi untuk percobaan ablasi.  
-* Vektor query dibentuk dengan TF query dan IDF dari korpus. Istilah di luar kosakata diabaikan dan dilaporkan di UI.  
-* Istilah yang muncul di semua dokumen punya IDF 0 dan tidak menyumbang skor. Norma dokumen 0 menghasilkan skor 0\. Query kosong setelah preprocessing menghasilkan pesan, bukan error.  
-* Titik validasi: satu query dan minimal tiga dokumen dihitung dengan tangan di laporan, lalu dibandingkan dengan keluaran halaman Perhitungan Manual. Selisih harus di bawah 0,000001.  
-* Pembanding sklearn memakai rumus IDF berbeda, jadi yang dibandingkan adalah urutan peringkat (irisan Top-10 dan korelasi Spearman), bukan nilai skor. Perbedaan ini dijelaskan di laporan.
+| Komponen | Pilihan |
+| :-- | :-- |
+| TF | `raw` (default), `log` = 1 + log10(tf), `binary`, `aug` = 0,5 + 0,5·tf/max_tf |
+| IDF | `log` = log10(N/df) (default), `smooth` = log10((N+1)/(df+1)) + 1, `none` |
+| Normalisasi | `cosine` (default) |
 
-### **6.5 Ranking, Top-k, dan Tie-breaking**
+**Aturan tepi:**
 
-1. Hitung skor cosine untuk semua dokumen; dokumen berskor 0 tidak ditampilkan.  
-2. Urutkan dari skor tertinggi ke terendah. Peringkat dimulai dari 1\.  
-3. Pengguna memilih Top-5 atau Top-10. Skrip evaluasi juga memakai Top-20 untuk pooling.  
-4. Tie-breaking deterministik, diterapkan berurutan: (a) skor yang dibulatkan ke 6 desimal, menurun; (b) jumlah istilah query berbeda yang cocok, menurun; (c) posted\_date terbaru; (d) doc\_id naik. Pembulatan mencegah selisih kecil akibat floating point dianggap bukan seri.  
-5. Hasil yang seri diberi tanda di UI, supaya penguji bisa melihat aturan (b) sampai (d) bekerja.
+- Istilah query di luar kosakata diabaikan dan dilaporkan di `ignored_terms`.
+- Istilah yang muncul di semua dokumen punya IDF 0 dan tidak menyumbang skor, dan UI menjelaskannya.
+- Dokumen dengan norma 0 diberi skor 0. Query yang kosong setelah preprocessing menghasilkan `400` dengan pesan yang ramah.
+- **Efisiensi**: penilaian term-at-a-time. Hanya postings milik istilah query yang dikunjungi, skor diakumulasi di dict, lalu dibagi `‖q‖·‖d‖` dengan `doc_norm` yang sudah diprakomputasi.
+- **Kontribusi per istilah**: `contrib(t) = w(t,q)·w(t,d) / (‖q‖·‖d‖)`. Jumlah semua kontribusi sama persis dengan skor cosine, dan nilai ini ditampilkan sebagai stacked bar di kartu hasil.
+- **Validasi**: fixture §7 dan satu query × ≥ 3 dokumen nyata dihitung tangan di laporan; selisihnya harus < 1e-6. Sebagai pembanding, scikit-learn `TfidfVectorizer(norm=None, smooth_idf=False, sublinear_tf=False)` memakai IDF `ln(N/df)+1`, sehingga yang dibandingkan adalah **urutan peringkat** (irisan Top-10 dan korelasi Spearman), bukan nilai skor. Perbedaan ini dijelaskan di laporan.
 
-### **6.6 Isi Setiap Hasil Pencarian**
+### 6.5 Model 3 — Okapi BM25
 
-Peringkat, doc\_id, judul, perusahaan, lokasi, level pengalaman, skor, kata query yang cocok (di-highlight), tiga istilah dengan kontribusi skor terbesar, dan potongan teks. Untuk query yang termasuk daftar query uji, tampil juga label relevan atau tidak relevan dari relevance judgment. Label ini memenuhi butir E.6.7 (informasi dokumen yang relevan dengan query).
+```
+idf_bm25(t) = ln( 1 + (N − df(t) + 0,5) / (df(t) + 0,5) )
+score(q,d)  = Σ_{t∈q} idf_bm25(t) · tf(t,d)·(k1+1) / ( tf(t,d) + k1·(1 − b + b·|d|/avgdl) )
+```
 
-## **7\. Arsitektur dan Tech Stack**
+- Default `k1 = 1,5`, `b = 0,75`. Grid untuk eksperimen: `k1 ∈ {0,9; 1,2; 1,5; 2,0}`, `b ∈ {0,3; 0,5; 0,75; 0,9}`.
+- Istilah query yang berulang dihitung sekali per kemunculan (qtf ikut dikalikan) dan dicatat di dokumentasi.
+- Kontribusi per istilah ditampilkan seperti VSM. Skor BM25 tidak ternormalisasi, jadi UI menampilkannya sebagai angka mentah dan bar relatif terhadap skor tertinggi.
+- **Validasi**: fixture §7 dan pembanding urutan dengan `rank_bm25.BM25Okapi` di tes. Perbedaan rumus IDF antar library dicatat.
 
-![arsitektur sistem · offline, backend, frontend][image1]
+### 6.6 Ranking, Top-k, dan Tie-breaking
 
-arsitektur sistem · offline, backend, frontend
+1. Hitung skor untuk semua dokumen yang memuat ≥ 1 istilah query. Dokumen berskor 0 tidak ditampilkan.
+2. Urutkan menurun. Peringkat dimulai dari 1.
+3. Top-k: UI menyediakan **5** dan **10** (wajib). API juga menerima **20** untuk pooling dan untuk halaman Bandingkan.
+4. **Tie-breaking deterministik**, diterapkan berurutan:
+   - (a) skor dibulatkan ke 6 desimal, menurun (supaya selisih kecil akibat floating point tidak dianggap bukan seri);
+   - (b) jumlah istilah query **berbeda** yang cocok, menurun (dokumen yang mencakup lebih banyak aspek kebutuhan lebih diutamakan);
+   - (c) `posted_at` terbaru (lowongan baru lebih mungkin masih buka);
+   - (d) `doc_id` naik (penentu akhir yang stabil).
+5. Dokumen yang skornya seri ditandai di UI dengan badge "seri — diputus oleh aturan (b/c/d)", supaya penguji bisa melihat aturannya bekerja. Field `tie_break` di API menyebut aturan mana yang memutuskan.
+6. Filter (bidang, tipe, pendidikan, lokasi) membatasi kandidat **setelah** penilaian. IDF dan avgdl tetap dihitung dari seluruh korpus, sehingga skor sebuah dokumen tidak berubah saat filter dipakai.
 
-Skrip offline membentuk korpus, indeks, dan hasil evaluasi. Backend memuat indeks yang sama untuk Boolean dan VSM, sehingga perbedaan hasil murni berasal dari model. Frontend hanya berbicara dengan backend lewat API JSON.
+### 6.7 Isi setiap hasil pencarian
+
+Peringkat, `doc_id`, judul, perusahaan, lokasi, bidang (chip berwarna), tipe pekerjaan, pendidikan, gaji (bila ada), skor (angka + bar), istilah query yang cocok (di-highlight di potongan teks), tiga istilah dengan kontribusi terbesar, badge seri bila ada, dan potongan teks (±220 karakter di sekitar kecocokan terpadat).
+
+Untuk query yang **persis** termasuk daftar query uji, tampil label **Relevan / Tidak relevan / Belum dinilai** dari qrels (memenuhi E.6.7). Untuk query lain, pengguna bisa menandai relevansi sendiri dalam **Mode Penilaian** (§12.4.2).
+
+---
+
+## 7. Contoh Perhitungan Manual (Fixture Validasi)
+
+Korpus mini ini dipakai di tiga tempat: Bab IV laporan, unit test `tests/test_manual_calc.py`, dan tombol "Muat contoh" di halaman Hitung Manual. Semua token dianggap sudah dipreprocessing.
+
+| Dokumen | Token |
+| :-- | :-- |
+| D1 | admin, gudang, shift, malam |
+| D2 | staff, admin, kantor |
+| D3 | kurir, gudang |
+
+**Query**: `admin gudang`, N = 3.
+
+**DF dan IDF** (log10):
+
+| Term | df | idf = log10(3/df) |
+| :-- | :-: | :-: |
+| admin | 2 | 0,176091 |
+| gudang | 2 | 0,176091 |
+| shift, malam, staff, kantor, kurir | 1 | 0,477121 |
+
+**Vektor query**: w(admin,q) = w(gudang,q) = 0,176091; ‖q‖ = √(2 × 0,176091²) = **0,249031**.
+
+| Dokumen | Dot product q·d | ‖d‖ | Cosine |
+| :-- | :-: | :-: | :-: |
+| D1 | 0,062016 | 0,719240 | **0,346242** |
+| D3 | 0,031008 | 0,508579 | **0,244830** |
+| D2 | 0,031008 | 0,697350 | **0,178555** |
+
+Peringkat VSM: **D1 > D3 > D2**. D3 dan D2 punya dot product yang sama, tetapi D3 lebih pendek sehingga normanya lebih kecil. Inilah efek normalisasi panjang pada cosine.
+
+**BM25** (k1 = 1,5; b = 0,75; avgdl = 3; idf_bm25(admin) = idf_bm25(gudang) = ln(1 + 1,5/2,5) = 0,470004):
+
+| Dokumen | Skor BM25 |
+| :-- | :-: |
+| D1 | **0,817398** |
+| D3 | **0,552945** |
+| D2 | **0,470004** |
+
+Peringkat BM25 sama dengan VSM. Fixture tambahan untuk **tie-breaking** (dua dokumen identik isinya dengan `posted_at` berbeda) dan untuk **Boolean** (`admin AND NOT malam` → {D2}; `kurir OR staff` → {D2, D3}) juga ada di tes.
+
+Untuk validasi pada korpus nyata, laporan memuat satu query uji (misalnya Q01) × 3 dokumen teratas yang dihitung manual di spreadsheet. Halaman Hitung Manual menampilkan angka yang sama dan menyediakan tombol **"Unduh CSV"** untuk lampiran laporan.
+
+---
+
+## 8. Rencana Evaluasi
+
+### 8.1 Query uji (draf; difinalkan setelah profiling korpus di M1)
+
+| ID | Query bebas (VSM/BM25) | Query Boolean setara | Yang diuji |
+| :-- | :-- | :-- | :-- |
+| Q01 | admin gudang | `admin AND gudang` | ambiguitas admin lintas bidang |
+| Q02 | barista part time | `barista AND parttime` | normalisasi campur bahasa |
+| Q03 | staff akuntansi pajak | `akuntansi AND pajak` | istilah spesifik keuangan |
+| Q04 | kurir motor | `kurir AND motor` | logistik, istilah pendek |
+| Q05 | customer service online shop | `customerservice AND onlineshop` | normalisasi frasa |
+| Q06 | content creator tiktok | `contentcreator AND tiktok` | istilah Inggris dan merek |
+| Q07 | sales lapangan | `sales AND lapangan` | sales vs business development |
+| Q08 | perawat klinik | `perawat AND klinik` | bidang kesehatan |
+| Q09 | guru bahasa inggris | `guru AND inggris` | bidang pendidikan |
+| Q10 | operator produksi pabrik | `operator AND produksi` | bidang produksi |
+| Q11 | magang marketing digital | `(magang OR intern) AND marketing` | OR, sinonim magang/intern |
+| Q12 | kasir minimarket | `kasir AND minimarket` | ritel |
+| Q13 | rekrutmen hr fresh graduate | `(rekrutmen OR recruitment) AND hr` | campur bahasa + level |
+| Q14 | admin online shop tanpa gudang | `admin AND onlineshop AND NOT gudang` | operator NOT |
+| Q15 | teknisi ac | `teknisi AND ac` | token pendek "ac" |
+
+Lima query **cadangan** (tidak dievaluasi, hanya untuk latihan demo) disimpan di `data/eval/demo_queries.csv`.
+
+### 8.2 Kriteria relevansi
+
+Relevansi dinilai **bertingkat** (0/1/2) agar nDCG bisa dihitung. Untuk P@k, R@k, AP, MAP, dan MRR, label dipetakan ke biner dengan **relevan = nilai 2** (ketat). Hasil dengan pemetaan longgar (nilai ≥ 1) dilaporkan sebagai analisis sensitivitas.
+
+| Nilai | Arti | Contoh untuk Q01 "admin gudang" |
+| :-: | :-- | :-- |
+| 2 — Relevan | peran utama lowongan (dari judul dan tanggung jawab) sesuai maksud query, dan cocok untuk pemula | "Admin Gudang", "Staff Administrasi Warehouse" |
+| 1 — Sebagian | sebagian sesuai: peran bersinggungan, atau sesuai tapi bukan untuk pemula | "Staff Gudang" yang tugasnya sedikit administratif; "Kepala Admin Gudang (3 th pengalaman)" |
+| 0 — Tidak relevan | istilah query muncul tapi bukan peran utama, atau perannya berbeda | "Admin Keuangan" yang alamat kantornya dekat gudang |
+
+Kasus abu-abu diputuskan bersama, dicatat di `data/eval/judgment_notes.md`, dan dipakai konsisten di query berikutnya.
+
+### 8.3 Prosedur pooling dan anotasi
+
+1. **Pool per query** dibentuk oleh `scripts/make_pool.py`: gabungan Top-20 dari **setiap konfigurasi** pada §9 (VSM default, BM25 default, dan semua varian ablasi), ditambah seluruh hasil Boolean (bila > 40, ambil 40 secara acak dengan seed 42 dan catat), ditambah 5 dokumen acak dari luar pool sebagai **pemeriksaan kebocoran**.
+2. Pool disimpan di `data/eval/pool/Qxx.csv` (doc_id, judul, potongan teks, kolom `label_a`, `label_b` kosong). Urutannya **diacak** dan model asalnya **disembunyikan**, supaya anotator tidak bias ke model tertentu.
+3. **Dua anotator** dari anggota berbeda menilai **semua** dokumen untuk minimal 30% query (5 query), dan satu anotator untuk sisanya. Selisih dibahas, dan kesepakatan awal dilaporkan dengan **Cohen's κ**.
+4. Anotasi bisa dilakukan di spreadsheet atau di **halaman anotasi lokal** `/anotasi` (P1, hanya aktif di mode development karena menulis berkas).
+5. Hasil akhir: `data/eval/qrels.csv` dengan kolom `query_id, doc_id, grade, annotator_a, annotator_b, verified`.
+6. Dokumen di luar pool dianggap tidak relevan. Akibatnya Recall@10 cenderung **terlalu optimistis**. Hal ini ditulis di bagian keterbatasan bersama hasil pemeriksaan 5 dokumen acak (bila ada yang relevan di luar pool, itu bukti pool belum lengkap).
+
+Perkiraan beban: 15 query × ±45 dokumen ≈ 675 penilaian, ditambah 5 query × 45 dokumen untuk anotator kedua ≈ 225, totalnya ±900. Ukur kecepatan nyata pada 20 dokumen pertama, lalu sesuaikan ukuran pool (misalnya Top-15).
+
+### 8.4 Label draf dari AI (transparansi)
+
+Supaya pipeline evaluasi dan UI bisa dibangun dan diuji ujung-ke-ujung sebelum anotasi manusia selesai, implementasi boleh mengisi `qrels.csv` dengan label **draf** berkolom `annotator_a = "ai_draft"` dan `verified = false`. Aturannya:
+
+- UI Evaluasi menampilkan banner kuning **"Qrels berisi label draf AI yang belum diverifikasi"** selama masih ada baris `verified = false`.
+- `run_evaluation.py` menulis peringatan yang sama di `results/evaluation.json`.
+- Angka dari label draf **tidak boleh** masuk laporan. Anggota harus menilai ulang (bukan sekadar menyetujui), lalu draf AI dipakai sebagai "anotator ketiga" untuk analisis kesepakatan bila diinginkan.
+- Semua ini dicatat di `docs/ai-disclosure.md`.
+
+### 8.5 Metrik
+
+```
+P@k      = |relevan ∩ top-k| / k
+R@k      = |relevan ∩ top-k| / |relevan di pool|
+AP       = (1/|R|) · Σ_{k: d_k ∈ R} P@k        (dihitung sampai top-20; |R| = semua relevan di pool)
+MAP      = rata-rata AP atas semua query
+RR       = 1 / peringkat dokumen relevan pertama (0 bila tidak ada di top-20)
+MRR      = rata-rata RR
+DCG@10   = Σ_{i=1..10} (2^{grade_i} − 1) / log2(i + 1)
+nDCG@10  = DCG@10 / IDCG@10
+```
+
+- **VSM dan BM25**: P@5, P@10, R@10, AP, MAP, MRR, nDCG@10 per query dan rata-rata.
+- **Boolean**: metrik berbasis himpunan, yaitu precision, recall, dan F1 atas **seluruh** hasil. P@5 dan P@10 dihitung atas k dokumen pertama menurut `doc_id` dan diberi catatan bahwa urutannya tidak bermakna. Untuk perbandingan yang adil, laporan juga menyajikan **Boolean + rerank BM25** (P1).
+- **Uji signifikansi** (P1): uji peringkat bertanda Wilcoxon berpasangan untuk AP per query (VSM vs BM25), dengan catatan bahwa n = 15 kecil sehingga hasilnya indikatif.
+- **Kesepakatan anotator**: Cohen's κ (biner ketat) dan κ berbobot linear (bertingkat).
+
+### 8.6 Analisis wajib di Bab IV
+
+- **Dokumen relevan yang ditemukan dan yang terlewat** per model, beserta penyebabnya (beda ejaan, sinonim, istilah hanya di judul, over-stemming).
+- **Dokumen tidak relevan di Top-10**, beserta penyebabnya (polisemi "admin", istilah hanya di bagian benefit atau alamat, dokumen pendek berskor tinggi di cosine, dan pengaruh saturasi tf di BM25).
+- **Perbandingan model per tipe query**: kapan Boolean lebih tepat (query tegas dengan NOT), kapan VSM atau BM25 unggul, dan kenapa.
+- **Analisis kesalahan ranking**: untuk 3 query terburuk, telusuri kontribusi istilah dokumen yang salah peringkat menggunakan halaman Hitung Manual.
+- **Rekomendasi perbaikan berbasis temuan**, bukan daftar fitur umum.
+
+Semua angka dihasilkan `scripts/run_evaluation.py` dari `queries.csv` dan `qrels.csv`, lalu ditulis ke `data/results/`: `evaluation.json` untuk UI, `per_query.csv`, `ablation.csv`, dan `tables.md` berisi tabel Markdown siap tempel ke laporan. **Tidak ada angka yang diketik tangan di laporan.**
+
+---
+
+## 9. Eksperimen Tambahan (Capaian Sangat Tinggi)
+
+Kriteria capaian "sangat tinggi" di PDF ketentuan: "perbandingan VSM dengan BM25, analisis pengaruh preprocessing, atau evaluasi MAP". Ketiganya dipenuhi.
+
+### 9.1 Perbandingan model
+
+| Kode | Model | Konfigurasi |
+| :-- | :-- | :-- |
+| M-BOOL | Boolean | query Boolean setara dari §8.1 |
+| M-BOOL+R | Boolean + rerank BM25 | P1 |
+| M-VSM | VSM | TF raw, IDF log10 (default) |
+| M-BM25 | BM25 | k1 = 1,5; b = 0,75 |
+
+### 9.2 Ablasi preprocessing (dengan model VSM dan BM25)
+
+| Kode | Pembersihan | Normalisasi | Stopword | Stemming |
+| :-- | :-: | :-: | :-: | :-: |
+| P-FULL (baseline) | ✓ | ✓ | ✓ | ✓ |
+| P-NOSTEM | ✓ | ✓ | ✓ | ✗ |
+| P-NOSTOP | ✓ | ✓ | ✗ | ✓ |
+| P-NONORM | ✓ | ✗ | ✓ | ✓ |
+| P-MIN | ✓ | ✗ | ✗ | ✗ |
+
+Yang dilaporkan untuk setiap konfigurasi: MAP, P@10, ukuran kosakata, rata-rata panjang dokumen, dan contoh query yang paling berubah.
+
+### 9.3 Ablasi pembobotan VSM
+
+| Kode | TF | IDF |
+| :-- | :-- | :-- |
+| W-RAW (baseline) | raw | log10(N/df) |
+| W-LOG | 1 + log10(tf) | log10(N/df) |
+| W-BIN | biner | log10(N/df) |
+| W-SMOOTH | raw | log10((N+1)/(df+1)) + 1 |
+
+### 9.4 Sensitivitas parameter BM25
+
+Grid `k1 × b` (16 kombinasi) dengan MAP sebagai metrik, disajikan sebagai **heatmap** di halaman Evaluasi. Peringatan *overfitting* ke 15 query ditulis di laporan, dan parameter default tidak diganti hanya karena grid menunjukkan angka sedikit lebih tinggi.
+
+### 9.5 Bobot judul (P1)
+
+`text = title × 2 + skills + description` dibandingkan dengan baseline, untuk menjawab apakah judul lowongan pantas diberi bobot lebih.
+
+Semua eksperimen dijalankan dengan satu perintah `python scripts/run_evaluation.py --all`, dengan hasil ditulis ke `data/results/` dan divisualisasikan di halaman Evaluasi.
+
+---
+
+## 10. Arsitektur dan Tech Stack
+
+### 10.1 Diagram arsitektur
+
+```mermaid
+flowchart LR
+  subgraph Offline["Offline (laptop anggota)"]
+    HF[(Hugging Face<br/>glints-job-scraping)] --> BD[build_dataset.py]
+    BD --> C[(data/processed/corpus.csv)]
+    C --> BI[build_index.py]
+    BI --> IDX[(data/index/default.json)]
+    C --> MP[make_pool.py] --> POOL[(data/eval/pool/*.csv)]
+    POOL -->|anotasi manusia| QR[(data/eval/qrels.csv)]
+    IDX --> RE[run_evaluation.py]
+    QR --> RE --> RES[(data/results/*.json, *.csv, tables.md)]
+  end
+
+  subgraph Vercel["Vercel (satu proyek)"]
+    subgraph Edge["CDN / Static"]
+      NX[Next.js App Router<br/>halaman + aset]
+    end
+    subgraph Fn["Python Function: api/index.py"]
+      FA[FastAPI] --> IR[paket ir/<br/>preprocess · index · boolean · vsm · bm25 · ranking · metrics]
+      IR --> IDX2[(data/index + data/results<br/>dibundel lewat includeFiles)]
+    end
+    NX -- "fetch /api/*" --> FA
+  end
+
+  User((Pengguna / Dosen)) --> NX
+  IDX -. git push .-> IDX2
+  RES -. git push .-> IDX2
+```
+
+### 10.2 Alur pemrosesan query
+
+```mermaid
+flowchart TD
+  Q[Query pengguna + metode + k + filter] --> V{Metode?}
+  V -- Boolean --> L[Lexer & parser<br/>shunting-yard] --> A1[analyze tiap operand] --> S[Operasi himpunan pada postings] --> O1[Urut doc_id, potong k]
+  V -- VSM / BM25 --> A2["analyze(query)"] --> T[Ambil postings istilah query] --> SC[Akumulasi skor<br/>cosine atau BM25] --> F[Terapkan filter] --> R[Urut + tie-breaking a→d] --> O2[Top-k + kontribusi istilah + snippet]
+  O1 --> J[Respons JSON]
+  O2 --> J
+  J --> UI[Kartu hasil + panel penjelasan]
+```
+
+### 10.3 Tech stack
 
 | Lapisan | Pilihan | Alasan |
-| :---- | :---- | :---- |
-| Bahasa backend | Python 3.11 atau 3.12 | PySastrawi 1.2.1 mendeklarasikan dukungan sampai Python 3.12 |
-| Web framework | FastAPI dengan Uvicorn | skema Pydantic dan dokumentasi Swagger otomatis, berguna saat demo |
-| Komputasi | NumPy | TF-IDF dan cosine ditulis sendiri, bukan memanggil library jadi |
-| Data | pandas | membaca dan membersihkan CSV |
-| Preprocessing | PySastrawi, daftar stopword (NLTK atau Sastrawi, lalu diperluas), regex | stemming Indonesia dan penanganan istilah teknis |
-| Pengujian | pytest; scikit-learn hanya di tes pembanding urutan | validasi tanpa mengganti implementasi sendiri |
-| Frontend | React, Vite, TypeScript, Tailwind CSS, TanStack Query, Recharts | sesuai pilihan tech stack kelompok |
-| Penyimpanan | berkas CSV dan JSON, tanpa database | korpus sekitar 300 dokumen muat di memori dan mudah direproduksi |
+| :-- | :-- | :-- |
+| Bahasa IR | **Python 3.12** | rekomendasi dosen (C.5); runtime Python default Vercel; PySastrawi |
+| Algoritma | **Python murni** (`math`, `collections`) di paket `ir/` | setiap rumus terbaca dan bisa dijelaskan; bundle kecil |
+| Stemmer | **PySastrawi** 1.2.x | stemmer bahasa Indonesia standar (MIT) |
+| API | **FastAPI** + Pydantic v2 | skema tervalidasi, Swagger otomatis di `/api/docs` untuk demo |
+| Runtime hosting API | **Vercel Python Function** (`api/index.py`, ASGI) | satu proyek dan satu domain dengan frontend, tanpa CORS |
+| Server lokal API | Uvicorn | `uvicorn api.index:app --reload --port 8000` |
+| Frontend | **Next.js** (App Router, versi stabil terbaru saat scaffold, ≥ 15) + **React 19** + **TypeScript** | integrasi Vercel kelas satu, routing per halaman, SSR untuk halaman statis |
+| Styling | **Tailwind CSS v4** + CSS variables (design tokens §12.2) | konsisten, cepat, dukung dark mode |
+| Komponen | Radix UI primitives (Dialog, Tabs, Tooltip, Select, Popover) | aksesibel tanpa mengunci gaya |
+| Animasi | **Motion** (framer-motion) | transisi halaman, animasi token di Lab Preprocessing, angka bergerak |
+| Grafik | **Recharts** (bar, radar, line) + heatmap buatan sendiri (CSS grid) | grafik evaluasi |
+| Data fetching | **TanStack Query** | cache, status loading/error, dedup permintaan |
+| State URL | `useSearchParams` (`?q=&m=&k=&bidang=`) | hasil bisa dibagikan saat demo |
+| Ikon | lucide-react | ringan |
+| Font | **Bricolage Grotesque** (display), **Plus Jakarta Sans** (teks; dirancang oleh desainer Indonesia), **JetBrains Mono** (angka dan rumus), lewat `next/font` | identitas visual (§12.2) |
+| Data | CSV + JSON di repo, tanpa database | ±400 dokumen muat di memori dan mudah direproduksi |
+| Tes Python | pytest, pytest-cov, httpx (TestClient); scikit-learn dan rank_bm25 **hanya** di tes | validasi silang |
+| Tes frontend | `tsc --noEmit`, ESLint, Playwright smoke test (P1) | |
+| CI (P1) | GitHub Actions: pytest + `next build` | menjaga `main` selalu bisa di-deploy |
 
-## **8\. Spesifikasi API Backend**
+### 10.4 Keputusan arsitektur dan alternatif yang ditolak
 
-Backend memakai FastAPI dengan prefiks /api, format JSON, dan CORS untuk http\://localhost:5173. Skema permintaan dan respons didefinisikan dengan Pydantic, sehingga dokumentasi Swagger tersedia otomatis di /docs dan bisa dipakai saat demo.
+| Keputusan | Alternatif | Alasan menolak alternatif |
+| :-- | :-- | :-- |
+| Next.js + FastAPI di satu proyek Vercel | Streamlit | tidak bisa di-hosting di Vercel; UI kurang fleksibel |
+| | React + Vite (PRD v1) | bisa, tapi Next.js memberi routing, `next/font`, optimasi gambar, dan integrasi Vercel tanpa konfigurasi tambahan |
+| | Semua algoritma di TypeScript | menyimpang dari rekomendasi Python, dan stemmer Indonesia harus di-port |
+| | Backend terpisah (Render/Railway) | dua deployment, CORS, dan cold start ganda |
+| Indeks dibangun offline dan di-commit | Bangun indeks saat cold start | cold start lebih lama, padahal filesystem Vercel read-only kecuali `/tmp` |
+| Python murni | NumPy | NumPy menambah ±30 MB bundle dan menyembunyikan operasi; kecepatan tidak dibutuhkan untuk 400 dokumen |
+| Hasil evaluasi diprakomputasi | Hitung evaluasi saat request | evaluasi lengkap (semua ablasi) terlalu berat untuk satu request serverless |
+
+---
+
+## 11. Spesifikasi API
+
+- Basis path `/api`, format JSON UTF-8, dan dokumentasi Swagger di `/api/docs`.
+- Skema didefinisikan dengan Pydantic, dan tipe TypeScript di `lib/types.ts` ditulis agar sesuai dengan skema itu (diperiksa manual di review).
+- Di Vercel, frontend dan API berada di domain yang sama, jadi tidak perlu CORS. Di lokal, Next.js mem-proxy `/api/*` ke `http://127.0.0.1:8000` lewat `rewrites` di `next.config.ts` (hanya aktif saat development).
+
+### 11.1 Daftar endpoint
 
 | Metode | Endpoint | Fungsi | Dipakai halaman |
-| :---- | :---- | :---- | :---- |
-| GET | /api/health | status layanan dan indeks sudah dimuat atau belum | semua |
-| GET | /api/dataset/stats | jumlah dokumen, ukuran kosakata, rata-rata panjang dokumen, sebaran lokasi dan level | Dataset |
-| GET | /api/documents/{doc\_id} | isi lengkap satu lowongan | Pencarian |
-| POST | /api/search | pencarian Boolean atau VSM, Top-k, filter | Pencarian |
-| POST | /api/preprocess | keluaran tiap tahap preprocessing untuk teks bebas | Preprocessing Lab |
-| POST | /api/explain | rincian TF, DF, IDF, bobot, norma, dan cosine untuk satu query dan beberapa dokumen | Perhitungan Manual |
-| GET | /api/evaluation | metrik tersimpan per query dan rata-rata, Boolean vs VSM, hasil ablasi | Evaluasi |
-| GET | /api/evaluation/queries | query uji dan relevance judgment | Evaluasi, Pencarian |
+| :-- | :-- | :-- | :-- |
+| GET | `/api/health` | status, versi, indeks termuat, `corpus_sha256`, jumlah dokumen | semua (indikator status) |
+| GET | `/api/stats` | statistik korpus dan indeks: N, kosakata, avgdl, sebaran bidang/tipe/pendidikan/lokasi, top-DF terms | Beranda, Dataset |
+| GET | `/api/documents` | daftar dokumen ber-paginasi, filter bidang (`?page=&size=&bidang=`) | Dataset |
+| GET | `/api/documents/{doc_id}` | isi lengkap + token hasil preprocessing + 10 istilah TF-IDF tertinggi | Detail Lowongan |
+| POST | `/api/search` | pencarian Boolean, VSM, atau BM25 dengan Top-k dan filter | Cari |
+| POST | `/api/compare` | menjalankan ketiga model untuk query yang sama | Bandingkan |
+| POST | `/api/preprocess` | keluaran setiap tahap preprocessing untuk teks bebas atau `doc_id` | Lab Preprocessing |
+| POST | `/api/explain` | rincian perhitungan VSM atau BM25 untuk 1 query × 1–5 dokumen | Hitung Manual, panel "Kenapa peringkat ini?" |
+| GET | `/api/evaluation` | isi `data/results/evaluation.json` (metrik per query, rata-rata, ablasi, grid BM25, κ, flag draf) | Evaluasi |
+| GET | `/api/evaluation/queries` | query uji + qrels (dengan flag `verified`) | Evaluasi, Cari |
+| POST | `/api/metrics` | menghitung P@5, P@10, R@k, AP, RR, dan nDCG dari daftar peringkat dan penilaian yang dikirim | Mode Penilaian |
 
-**Contoh permintaan dan respons POST /api/search**
+### 11.2 `POST /api/search`
 
-{  
-  "query": "data analyst sql",  
-  "method": "vsm",  
-  "k": 10,  
-  "filters": { "location": "Jakarta", "experience\_level": null }  
+**Permintaan**
+
+```json
+{
+  "query": "admin gudang",
+  "method": "vsm",
+  "k": 10,
+  "filters": { "bidang": ["ADM", "LOG"], "job_type": null, "education": null, "location": null }
 }
+```
 
-{  
-  "method": "vsm",  
-  "k": 10,  
-  "total\_matches": 37,  
-  "took\_ms": 12,  
-  "processed\_query": \["data", "analyst", "sql"\],  
-  "ignored\_terms": \[\],  
-  "results": \[  
-    {  
-      "rank": 1,  
-      "doc\_id": "JOB-041",  
-      "title": "...",  
-      "company": "...",  
-      "score": 0.412873,  
-      "tie": false,  
-      "matched\_terms": \["data", "sql"\],  
-      "term\_contrib": \[{ "term": "sql", "value": 0.211 }\],  
-      "snippet": "...",  
-      "relevance": 1  
-    }  
-  \]  
-}  
+**Respons**
+
+```json
+{
+  "method": "vsm",
+  "k": 10,
+  "total_matches": 37,
+  "took_ms": 9,
+  "query_analysis": {
+    "original": "admin gudang",
+    "tokens": ["admin", "gudang"],
+    "removed_stopwords": [],
+    "stems": { "admin": "admin", "gudang": "gudang" },
+    "normalization_hits": [],
+    "ignored_terms": []
+  },
+  "boolean": null,
+  "results": [
+    {
+      "rank": 1,
+      "doc_id": "JOB-0123",
+      "title": "Admin Gudang",
+      "company": "…",
+      "location": "Bekasi",
+      "bidang": "LOG",
+      "job_type": "FULL_TIME",
+      "education": "HIGH_SCHOOL",
+      "salary": "Rp4.500.000 – Rp5.000.000",
+      "posted_at": "2026-06-10T08:00:00Z",
+      "score": 0.512873,
+      "tie": false,
+      "tie_break": null,
+      "matched_terms": ["admin", "gudang"],
+      "term_contrib": [ { "term": "gudang", "value": 0.301 }, { "term": "admin", "value": 0.211 } ],
+      "snippet": "… mencatat keluar masuk barang di <mark>gudang</mark> dan membuat laporan <mark>admin</mark> harian …",
+      "relevance": { "grade": 2, "verified": true }
+    }
+  ]
+}
+```
+
 **Aturan perilaku**
 
-* Filter membatasi kandidat sebelum diperingkat, tetapi IDF tetap dihitung dari seluruh korpus agar skor tidak berubah saat filter dipakai.  
-* Untuk Boolean, score, rank, dan term\_contrib bernilai null; results diurutkan menurut doc\_id.  
-* relevance hanya terisi bila query persis sama dengan salah satu query uji; selain itu null.  
-* Kesalahan memakai bentuk {"error": {"code": "...", "message": "...", "position": 12}}. Kode 400 untuk query kosong atau sintaks Boolean salah, 422 untuk k selain 5 atau 10 atau method tidak dikenal.  
-* /api/explain menolak permintaan dengan kurang dari 1 atau lebih dari 10 dokumen.
+- `method ∈ {boolean, vsm, bm25}`; `k ∈ {5, 10, 20}`; `query` 1–300 karakter. Pelanggaran → `422`.
+- Untuk Boolean: `score`, `term_contrib` = `null`; `rank` tetap diisi sebagai nomor urut tampilan; `boolean` berisi `{ "postfix": [...], "warnings": [...] }`.
+- `snippet` sudah di-escape HTML, dan hanya tag `<mark>` yang dibiarkan.
+- `relevance` hanya terisi bila query (setelah trim dan lowercase) sama persis dengan salah satu query uji; selain itu `null`.
+- **Format kesalahan**: `{"error": {"code": "BOOLEAN_SYNTAX", "message": "Kurung tutup tanpa pasangan", "position": 14}}`. Kode yang dipakai: `EMPTY_QUERY` (400), `BOOLEAN_SYNTAX` (400), `INDEX_NOT_READY` (503), `VALIDATION` (422).
 
-## **9\. Desain UI/UX**
+### 11.3 `POST /api/explain`
 
-Antarmuka berbahasa Indonesia dengan lima halaman. Halaman Pencarian memenuhi semua butir E.6 ketentuan UAS; empat halaman lain ada supaya penguji bisa memeriksa proses di balik hasil tanpa membuka kode.
+**Permintaan**: `{ "query": "admin gudang", "doc_ids": ["JOB-0123", "JOB-0045", "JOB-0300"], "model": "vsm" }` (1–5 dokumen; `model ∈ {vsm, bm25}`).
 
-| Halaman | Isi | Memenuhi |
-| :---- | :---- | :---- |
-| Pencarian | kolom query, tombol Search, pilihan metode (Boolean atau VSM), pilihan Top-5 atau Top-10, filter, daftar hasil dengan peringkat, skor, kata cocok, dan label relevansi | E.6.1 sampai E.6.7 |
-| Preprocessing Lab | tempel teks atau pilih dokumen, lihat keluaran tiap tahap berdampingan | E.2, contoh sebelum dan sesudah |
-| Perhitungan Manual | masukkan query dan 3 sampai 5 dokumen, lihat tabel TF, DF, IDF, bobot, norma, dan cosine | E.3, validasi VSM |
-| Evaluasi | tabel metrik per query, rata-rata, grafik Boolean vs VSM, hasil ablasi, daftar relevan yang terlewat dan tidak relevan yang muncul | E.5 |
-| Dataset | sumber, jumlah dokumen, statistik, contoh dokumen mentah dan terproses | E.1 |
+**Respons (VSM)**: `N`, `terms` (gabungan istilah query dan istilah dokumen yang relevan untuk tabel), dan untuk setiap istilah `df`, `idf`, `tf_q`, `w_q`. Untuk setiap dokumen: `tf`, `w` per istilah, `dot`, `norm_d`, `norm_q`, `cosine`, `rank`, dan **langkah perhitungan** dalam bentuk string LaTeX dan teks biasa (misalnya `"0,062016 / (0,249031 × 0,719240) = 0,346242"`). **BM25**: `k1`, `b`, `avgdl`, serta per istilah `idf_bm25`, `tf`, `|d|`, penyebut, dan kontribusi.
 
-**Sketsa halaman Pencarian**
+### 11.4 `POST /api/metrics`
 
-\+-----------------------------------------------------------------------+  
-\| Job-IR   \[Pencarian\] \[Preprocessing Lab\] \[Hitung Manual\] \[Evaluasi\]    \|  
-\+-----------------------------------------------------------------------+  
-\| \[ data analyst sql                                  \]  \[ Search \]     \|  
-\| Metode: (o) VSM  ( ) Boolean      Top-k: (o) 5  ( ) 10                \|  
-\| Filter: Lokasi \[Semua v\]   Level pengalaman \[Semua v\]                 \|  
-\+-----------------------------------------------------------------------+  
-\| 37 dokumen cocok \| 12 ms \| query diproses: data analyst sql           \|  
-\|                                                                       \|  
-\| \#1  JOB-041  Junior Data Analyst \- PT Contoh \- Jakarta Selatan        \|  
-\|     Skor 0,4129  \[\#\#\#\#\#\#\#---\]   cocok: data, sql        \[Relevan\]    \|  
-\|     Kontribusi skor: sql 0,211 \| data 0,150 \| analyst 0,052           \|  
-\|                                                                       \|  
-\| \#2  JOB-107  Data Analyst Intern \- PT Contoh \- Bandung   (seri \#3)    \|  
-\|     ...                                                               \|  
-\+-----------------------------------------------------------------------+  
-**Perilaku dan kualitas antarmuka**
+**Permintaan**: `{ "ranked_doc_ids": [...], "judgments": {"JOB-0123": 2, "JOB-0045": 0}, "k_values": [5, 10] }`.
+**Respons**: `{ "p_at": {"5": 0.6, "10": 0.5}, "r_at": {...}, "ap": 0.71, "rr": 1.0, "ndcg_at_10": 0.78, "judged": 10, "unjudged_in_topk": 0 }`. Fungsi yang dipakai adalah `ir/metrics.py` yang sama dengan skrip evaluasi, jadi perhitungan di demo dijamin identik dengan perhitungan di laporan.
 
-* Pilih Boolean: muncul bantuan singkat sintaks (AND, OR, NOT, kurung) dan contoh yang bisa diklik. Kolom skor diganti label "tidak diperingkat".  
-* Keadaan wajib ada: memuat, hasil kosong (dengan saran memperluas query), kesalahan sintaks (menunjuk posisi), dan backend tidak aktif.  
-* Query tetap tersimpan di URL (?q=...\&m=vsm\&k=10), sehingga hasil mudah dibagikan saat demo.  
-* Responsif sampai lebar 360 px, kontras teks cukup, dan semua kontrol bisa dioperasikan dengan keyboard.
+---
 
-**Teknologi frontend:** React dengan Vite dan TypeScript, React Router untuk halaman, TanStack Query untuk pemanggilan API, Tailwind CSS untuk gaya, dan Recharts untuk grafik evaluasi. Semua pilihan ini adalah usulan; JavaScript biasa dan CSS bebas boleh dipakai bila kelompok lebih nyaman.
+## 12. Desain UI/UX
 
-## **10\. Rencana Evaluasi**
+### 12.1 Arah visual: "Papan Lowongan Modern"
 
-Evaluasi memakai 12 query uji dan relevance judgment buatan sendiri dengan pooling. Recall hanya bisa dihitung terhadap dokumen relevan yang ditemukan lewat pool, dan keterbatasan itu wajib ditulis di laporan (catatan "Penting" di butir E.5).
+Konsepnya diambil dari **papan pengumuman lowongan** dan **poster loker** yang akrab di Indonesia (kertas tempel, stempel, label warna), lalu diterjemahkan menjadi antarmuka digital yang rapi. Tujuannya: hangat dan mudah didekati pencari kerja, tapi tetap terasa seperti alat analisis serius bagi dosen.
 
-**Query uji (draf; final setelah profiling data di Fase 0\)**
+**Prinsip "tidak monoton":**
 
-| ID | Query bebas (VSM) | Query Boolean setara | Yang diuji |
-| :---- | :---- | :---- | :---- |
-| Q1 | data analyst | data AND analyst | dua istilah umum |
-| Q2 | python developer backend | python AND backend | keahlian \+ peran |
-| Q3 | frontend react | (frontend OR react) AND developer | OR dan kurung |
-| Q4 | mobile developer android | mobile AND android | istilah spesifik |
-| Q5 | data engineer | data AND engineer | ambigu dengan data analyst |
-| Q6 | machine learning engineer | machine AND learning | frasa tiga kata |
-| Q7 | ui ux designer | ui AND ux | istilah pendek |
-| Q8 | software tester qa | tester OR qa | sinonim |
-| Q9 | network engineer | network AND engineer | peran infrastruktur |
-| Q10 | devops cloud aws | devops AND cloud | istilah teknis berbahasa Inggris |
-| Q11 | programmer fresh graduate jakarta | programmer AND jakarta | peran \+ lokasi \+ level |
-| Q12 | business analyst | business AND analyst AND NOT marketing | operator NOT |
+1. **Setiap halaman punya pola tata letak sendiri**: Beranda = hero + bento; Cari = daftar + panel samping; Bandingkan = tiga kolom; Lab = pipeline horizontal; Hitung Manual = lembar kerja / tabel; Evaluasi = dasbor grafik; Dataset = galeri statistik.
+2. **Warna dipakai sebagai informasi**: 10 bidang punya 10 warna aksen yang konsisten di chip, garis tepi kartu, dan grafik, sehingga warna selalu membawa makna, bukan dekorasi.
+3. **Gerak yang menjelaskan**: animasi dipakai untuk memperlihatkan proses (token tercoret saat jadi stopword, berubah bentuk saat di-stem, bar skor tumbuh sesuai nilai), bukan sekadar hiasan.
+4. **Ritme tipografi**: judul display yang besar dan berkarakter dipadukan dengan teks tubuh yang tenang dan angka monospace.
+5. **Tekstur halus**: latar kertas dengan noise tipis, kartu bergaya "kertas tempel" dengan rotasi mikro (±0,4°) **hanya** di Beranda. Halaman analisis tetap lurus dan rapi.
 
-**Kriteria relevansi (biner)**
+### 12.2 Design tokens
 
-* Relevan (1): peran utama lowongan, yang terbaca dari judul dan tanggung jawab, sesuai maksud query.  
-* Tidak relevan (0): istilah query muncul tetapi bukan peran utama (misalnya "python" hanya disebut sebagai nilai tambah di lowongan admin), atau perannya berbeda.  
-* Kasus abu-abu diputuskan bersama, dicatat di data/eval/judgment\_notes.md, dan dipakai konsisten di query berikutnya.
+**Warna (mode terang / gelap)**
 
-**Prosedur**
+| Token | Terang | Gelap | Pemakaian |
+| :-- | :-- | :-- | :-- |
+| `--bg` | `#F7F3EA` (kertas) | `#12141A` | latar |
+| `--surface` | `#FFFDF8` | `#1B1E27` | kartu |
+| `--ink` | `#1C1B29` | `#ECE8DD` | teks utama |
+| `--ink-muted` | `#5B5868` | `#A29FAE` | teks sekunder |
+| `--line` | `#E4DDCD` | `#2C303B` | garis |
+| `--primary` | `#2F3BD8` (biru tinta) | `#7C86FF` | tombol utama, tautan, fokus |
+| `--accent` | `#FF6B3D` (oranye stempel) | `#FF8A63` | sorotan, badge "Top-1" |
+| `--mark` | `#FFE27A` | `#6B5A12` | highlight istilah cocok |
+| `--success` / `--danger` / `--warning` | `#1F9D6B` / `#D93B3B` / `#E8A317` | versi terang | label relevan / tidak / draf |
 
-1. Bentuk pool per query: Top-10 dari setiap konfigurasi sistem pada tabel ablasi, ditambah seluruh hasil Boolean (bila lebih dari 40, ambil 40 acak dengan seed tetap dan catat bahwa presisi Boolean dihitung pada sampel), ditambah 5 dokumen acak di luar pool sebagai pemeriksaan.  
-2. Dua anggota menilai 30% pool yang sama secara terpisah. Selisih dibahas bersama dan kesepakatan awal dilaporkan dengan Cohen's kappa. Sisa pool dibagi dua antar penilai.  
-3. Simpan di data/eval/qrels.csv dengan kolom query\_id, doc\_id, relevance, annotator\_a, annotator\_b.  
-4. Dokumen di luar pool dianggap tidak relevan. Akibatnya Recall@10 cenderung terlalu optimistis, dan hal ini dijelaskan di bagian keterbatasan.
+**Warna bidang** (dipakai sebagai `--bidang-{kode}`, dengan kontras teks diuji ≥ 4,5:1): ADM `#3D5AFE`, SLS `#FF7A00`, MKT `#E5397A`, FIN `#0E9F6E`, CSR `#00A3C4`, FNB `#B9561B`, LOG `#6D4AFF`, PRD `#5E6B7A`, KES `#E0475B`, EDU `#C29B00`.
 
-Perkiraan kasar beban: 12 query × sekitar 50 dokumen \= sekitar 600 penilaian, atau sekitar 400 per penilai dengan pembagian di atas. Ukur kecepatan nyata pada 10 dokumen pertama, lalu sesuaikan ukuran pool.
+**Tipografi**
 
-**Metrik**
+| Peran | Font | Ukuran (clamp) |
+| :-- | :-- | :-- |
+| Display (H1 hero) | Bricolage Grotesque 700, tracking -0,02em | 40–72 px |
+| Judul (H2/H3) | Bricolage Grotesque 600 | 24–36 / 18–22 px |
+| Teks | Plus Jakarta Sans 400/500 | 15–17 px, line-height 1,6 |
+| Angka, rumus, token | JetBrains Mono 500 | 13–15 px, `font-variant-numeric: tabular-nums` |
 
-P@k \= \\frac{\|\\{\\text{relevan di } k \\text{ teratas}\\}\|}{k}, \\qquad R@k \= \\frac{\|\\{\\text{relevan di } k \\text{ teratas}\\}\|}{\|\\{\\text{relevan di pool}\\}\|}
+**Bentuk dan ruang**: radius 6 / 12 / 20 px; spacing berbasis 4 px; bayangan bergaya "kertas" (`0 1px 0 var(--line), 0 8px 24px -12px rgb(28 27 41 / .18)`); border 1 px; fokus ring 3 px `--primary` dengan offset 2 px.
 
-AP \= \\frac{1}{\|R\|}\\sum\_{k:\\, d\_k \\in R} P@k, \\qquad MAP \= \\frac{1}{\|Q\|}\\sum\_{q \\in Q} AP\_q, \\qquad MRR \= \\frac{1}{\|Q\|}\\sum\_{q \\in Q}\\frac{1}{rank\_q}
+**Motion**: durasi 150 / 250 / 400 ms; easing `cubic-bezier(.2,.8,.2,1)`; daftar hasil muncul bertahap (*stagger*, jeda 40 ms per kartu); semuanya dinonaktifkan atau dikurangi saat `prefers-reduced-motion`.
 
-* VSM: P@5, P@10, R@10, AP, MAP, MRR per query dan rata-rata.  
-* Boolean tidak punya peringkat. Metrik utamanya berbasis himpunan: presisi, recall, dan F1 atas seluruh hasil. P@5 dan P@10 dihitung atas k dokumen pertama menurut doc\_id dan diberi catatan bahwa urutannya tidak bermakna. Perbandingan dengan VSM dibaca dengan catatan itu.
+### 12.3 Peta halaman dan navigasi
 
-**Ablasi (menjawab rumusan masalah 4\)**
+| Rute | Halaman | Pola tata letak | Memenuhi |
+| :-- | :-- | :-- | :-- |
+| `/` | Beranda | hero dengan pencarian besar + bento statistik + "cara kerja" 3 langkah | E.6.1–2, kesan pertama demo |
+| `/cari` | Cari | kolom kiri filter, tengah hasil, kanan panel penjelasan (drawer di mobile) | E.4, E.6 seluruhnya |
+| `/lowongan/[id]` | Detail Lowongan | artikel + sidebar istilah TF-IDF teratas | E.6.7 |
+| `/bandingkan` | Bandingkan Model | tiga kolom berdampingan + diagram Venn irisan hasil | E.3.3, E.5.6 |
+| `/lab` | Lab Preprocessing | pipeline horizontal 6 tahap dengan token sebagai chip | E.2 |
+| `/hitung` | Hitung Manual | lembar kerja: tabel TF, DF, IDF, bobot, dot, norma, cosine; tab BM25 | E.3 (validasi manual) |
+| `/evaluasi` | Evaluasi | dasbor: kartu metrik, grafik batang per query, radar model, heatmap BM25, tabel ablasi, analisis kesalahan | E.5 |
+| `/dataset` | Dataset | galeri statistik + contoh sebelum/sesudah + penjelajah dokumen | E.1 |
+| `/tentang` | Tentang | tim dan kontribusi, metodologi singkat, pengungkapan AI, referensi | H.2, F.3.7 |
+| `/anotasi` | Anotasi (dev only) | satu dokumen per layar, tombol 0/1/2 dan pintasan keyboard | §8.3 |
 
-| Kode | Stemming | Stopword | TF | IDF |
-| :---- | :---- | :---- | :---- | :---- |
-| A (baseline) | ya | ya | mentah | log10(N/df) |
-| B | tidak | ya | mentah | log10(N/df) |
-| C | ya | tidak | mentah | log10(N/df) |
-| D | ya | ya | 1 \+ log10(tf) | log10(N/df) |
-| E | ya | ya | mentah | log10((N+1)/(df+1)) \+ 1 |
+**Navigasi**: header lengket berisi logo "TemuKerja", tautan halaman, tombol tema (terang/gelap), dan indikator status API (titik hijau/kuning/merah dari `/api/health`). Di mobile, navigasi bawah menampilkan 5 ikon (Cari, Bandingkan, Lab, Hitung, Evaluasi) dan sisanya masuk menu.
 
-**Analisis wajib di Bab IV**
+### 12.4 Spesifikasi per halaman
 
-* Daftar dokumen relevan yang ditemukan dan yang terlewat, beserta penyebab (beda ejaan, sinonim, istilah muncul di judul tetapi tidak di isi).  
-* Daftar dokumen tidak relevan yang masuk Top-10, beserta penyebab (polisemi, istilah hanya di bagian "nilai tambah", dokumen pendek berskor tinggi).  
-* Perbandingan Boolean vs VSM per tipe query: kapan Boolean lebih tepat (query tegas dengan NOT) dan kapan VSM lebih unggul.  
-* Rekomendasi perbaikan berbasis temuan, bukan daftar fitur umum.
+#### 12.4.1 Beranda `/`
 
-Semua angka dihasilkan scripts/run\_evaluation.py dari queries.csv dan qrels.csv, ditulis ke results/, dan dibaca halaman Evaluasi. Tidak ada angka yang diketik tangan di laporan.
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ TemuKerja      Cari  Bandingkan  Lab  Hitung  Evaluasi  Dataset   ◐  ● API│
+├──────────────────────────────────────────────────────────────────────────┤
+│   Temukan kerja pertamamu,                         ┌──────────┐          │
+│   bukan sekadar kata kunci.                        │ ADMIN    │ (kartu   │
+│                                                    │ GUDANG   │ tempel   │
+│  ┌────────────────────────────────────────┐ [Cari] │ #1 0,51  │ beranimasi│
+│  │ coba: "barista part time" ▌            │        └──────────┘ melayang)│
+│  └────────────────────────────────────────┘                              │
+│  Metode: [VSM]  BM25  Boolean      Top: [5] 10                           │
+│  Contoh: (admin gudang) (kurir AND motor) (content creator tiktok)       │
+├──────────────────────────────────────────────────────────────────────────┤
+│ ┌─ 400 lowongan ─┐ ┌─ 10 bidang (chip warna) ─────┐ ┌─ 5.2k istilah ─┐    │
+│ │ angka animasi  │ │ ▇▇▅▅▅▄▄▃▃▂ sebaran bidang    │ │ avgdl 118      │    │
+│ └────────────────┘ └──────────────────────────────┘ └────────────────┘    │
+│ ┌─ Cara kerja: 1 Preprocessing → 2 Pembobotan → 3 Ranking (ilustrasi) ─┐  │
+│ └───────────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────┘
+```
 
-## **11\. Pemetaan Rubrik dan Checklist Ketentuan UAS**
+- Placeholder kolom pencarian berganti otomatis (efek mengetik) di antara contoh query.
+- Chip contoh langsung mengisi query dan metode yang sesuai.
+- Bento statistik diambil dari `/api/stats`, dan angkanya beranimasi naik saat masuk viewport.
 
-Bobot terbesar ada di implementasi algoritma (25%), preprocessing (15%), dan evaluasi (15%), jadi tiga bagian ini mendapat porsi waktu terbanyak.
+#### 12.4.2 Cari `/cari`
+
+```
+┌ Filter ──────────┐┌ Hasil ───────────────────────────────────┐┌ Kenapa? ────────┐
+│ Bidang           ││ [ admin gudang                 ] [Cari]  ││ #1 JOB-0123     │
+│ ☑ ADM ☑ LOG …    ││ VSM · BM25 · Boolean   Top 5 · 10        ││ cos = 0,5129    │
+│ Tipe             ││ 37 cocok · 9 ms · query → admin, gudang  ││ ▇▇▇▇ gudang .301│
+│ ○ Semua ○ Magang ││ ⓘ "yang" diabaikan (stopword)            ││ ▇▇▇ admin  .211 │
+│ Pendidikan       ││ ┌──────────────────────────────────────┐ ││ [Lihat hitungan │
+│ Lokasi [Bekasi ▾]││ │▌#1  Admin Gudang      LOG  ⓢ Relevan │ ││  lengkap →]     │
+│                  ││ │▌PT … · Bekasi · Full time · SMA      │ ││                 │
+│ [Mode Penilaian] ││ │▌▇▇▇▇▇▇▇▇░░ 0,5129  gudang·admin      │ ││ Mode Penilaian: │
+│                  ││ │▌…catat barang di «gudang»…           │ ││ P@5  0,60       │
+│                  ││ └──────────────────────────────────────┘ ││ P@10 0,50       │
+│                  ││ #2 … (seri dengan #3 — diputus aturan c) ││ AP   0,71       │
+└──────────────────┘└──────────────────────────────────────────┘└─────────────────┘
+```
+
+- **Kartu hasil**: garis tepi kiri berwarna bidang, nomor peringkat besar (dengan badge oranye "stempel" untuk #1), judul, metadata, bar skor beranimasi, chip istilah cocok, potongan teks dengan `<mark>`, dan label relevansi bila ada. Mengklik kartu membuka panel "Kenapa?"; tombol "Detail" membuka `/lowongan/[id]`.
+- **Mode Boolean**: kolom query menampilkan pewarnaan sintaks (operator berwarna `--primary`, kurung `--accent`) dan bantuan sintaks yang bisa diklik. Kolom skor diganti label "tidak diperingkat". Kesalahan sintaks ditandai dengan garis bergelombang merah di posisi yang salah.
+- **Mode Penilaian** (US11): setiap kartu mendapat tombol ✓ Relevan / ✗ Tidak. Panel kanan menghitung P@5, P@10, AP, dan nDCG secara langsung lewat `/api/metrics`, dilengkapi rumus dan angka yang dimasukkan, misalnya "P@5 = 3/5 = 0,60". Penilaian disimpan di `sessionStorage` per query.
+- **Keadaan wajib**: skeleton loading (kartu bergaris berkedip); hasil kosong (ilustrasi + saran: "coba VSM untuk kecocokan sebagian", "hapus NOT"); kesalahan sintaks; API tidak aktif (banner dengan tombol coba lagi); cold start (pesan "Membangunkan server…" bila > 1,5 detik).
+- **URL**: `/cari?q=admin+gudang&m=vsm&k=10&bidang=ADM,LOG`.
+- **Keyboard**: `/` fokus ke kolom pencarian, `Enter` cari, `j`/`k` pindah kartu, `r`/`x` tandai relevan/tidak di Mode Penilaian.
+
+#### 12.4.3 Bandingkan Model `/bandingkan`
+
+Tiga kolom (Boolean | VSM | BM25) untuk query yang sama dengan Top-10. Kartu ringkas yang sama di kolom berbeda dihubungkan dengan warna sorot saat di-hover. Di atasnya ada **diagram Venn** (SVG) yang menunjukkan irisan dan selisih hasil, serta **korelasi peringkat** (Kendall τ) antara VSM dan BM25. Bagian bawah memuat kartu "Keterbatasan Boolean yang terlihat di query ini" yang dibuat otomatis, misalnya "12 dokumen VSM tidak muncul di Boolean karena hanya memuat 1 dari 2 istilah". Untuk query Boolean, tersedia toggle "query Boolean setara" yang mengubah query bebas menjadi AND otomatis.
+
+#### 12.4.4 Lab Preprocessing `/lab`
+
+- Input: tempel teks bebas, pilih dokumen acak dari korpus, atau pilih contoh.
+- **Pipeline horizontal** 6 kartu tahap (Pembersihan → Case folding → Normalisasi → Tokenisasi → Stopword → Stemming), dengan panah beranimasi di antaranya. Di mobile tata letaknya vertikal.
+- Token ditampilkan sebagai chip monospace. Di tahap Stopword, token yang dibuang **tercoret dan memudar**. Di tahap Stemming, chip **berubah bentuk** (animasi *morph* dari "pelayanan" ke "layan"). Normalisasi menampilkan aturan kamus yang terpakai sebagai tooltip.
+- Toggle per tahap (nyala/mati) untuk melihat pengaruhnya, dengan penghitung jumlah token dan kosakata unik di setiap tahap.
+- Panel "Pengaruh pada retrieval" berisi penjelasan singkat per tahap (sesuai E.2: "menjelaskan pengaruhnya terhadap retrieval").
+
+#### 12.4.5 Hitung Manual `/hitung`
+
+- Input: query + pilih 1–5 dokumen (dari hasil pencarian terakhir, cari berdasarkan ID, atau tombol **"Muat contoh mini (D1–D3)"** dari §7).
+- **Tab VSM**: (1) tabel DF/IDF; (2) tabel TF dan bobot w = tf×idf per dokumen (sel yang nilainya nol dibuat redup); (3) vektor query; (4) dot product per dokumen sebagai penjumlahan suku yang terlihat; (5) norma; (6) cosine dan peringkat. Setiap langkah bisa diperluas untuk melihat rumus LaTeX (dirender dengan KaTeX) dan angka yang disubstitusikan.
+- **Tab BM25**: tabel idf_bm25, komponen panjang |d|/avgdl, penyebut, dan kontribusi per istilah, dengan slider k1 dan b yang langsung memperbarui hasil.
+- Tombol **Unduh CSV** dan **Salin sebagai tabel Markdown** untuk laporan.
+- Badge validasi: "Cocok dengan skor mesin pencari ✓ (selisih 0,000000)", yaitu perbandingan nilai `/api/explain` dengan `/api/search`.
+
+#### 12.4.6 Evaluasi `/evaluasi`
+
+- Banner draf AI bila qrels belum diverifikasi (§8.4).
+- **Kartu metrik utama**: MAP, P@5, P@10, R@10, MRR, nDCG@10 per model, dengan angka besar monospace dan delta terhadap model lain.
+- **Grafik batang berkelompok** P@10 per query (Q01–Q15) × model; klik batang membuka rincian query.
+- **Radar chart** profil model (enam metrik).
+- **Tabel ablasi** preprocessing dan pembobotan dengan sel berwarna (hijau lebih baik dari baseline, merah lebih buruk).
+- **Heatmap** grid BM25 k1 × b dengan nilai MAP.
+- **Rincian per query** (accordion): Top-10 setiap model dengan label relevansi, daftar relevan yang terlewat, daftar tidak relevan yang masuk, dan catatan analisis dari `data/eval/analysis_notes.md`.
+- **Kesepakatan anotator**: κ dan matriks kebingungan 2×2.
+- Bagian "Keterbatasan evaluasi" (pool tidak lengkap, n query kecil, subjektivitas) ditampilkan tetap, bukan disembunyikan.
+
+#### 12.4.7 Dataset `/dataset`
+
+Galeri statistik dalam pola bento: jumlah per tahap pipeline (75.748 → 40.539 → … → 400) sebagai **diagram corong**; sebaran bidang, tipe, dan pendidikan; histogram panjang dokumen; 20 istilah dengan DF tertinggi; contoh dokumen **sebelum vs sesudah** preprocessing (diff berdampingan); kartu sumber dan lisensi; serta tabel penjelajah dokumen dengan paginasi dan filter bidang.
+
+#### 12.4.8 Tentang `/tentang`
+
+Kartu anggota (nama, NIM, peran, modul yang dipegang), timeline pengerjaan dari riwayat commit (diekspor ke `public/data/commits.json` oleh skrip), ringkasan metodologi, **pengungkapan penggunaan AI dan library** (isi dari `docs/ai-disclosure.md`), dan daftar referensi.
+
+### 12.5 Responsif dan aksesibilitas
+
+- Breakpoint 360 / 640 / 1024 / 1280 px. Tiga kolom di Cari menjadi satu kolom dengan drawer di bawah 1024 px. Bandingkan menjadi tab di bawah 768 px.
+- Target WCAG 2.2 AA: kontras ≥ 4,5:1, semua kontrol bisa dioperasikan dengan keyboard, fokus terlihat, `aria-live="polite"` untuk jumlah hasil, label pada semua input, grafik disertai tabel data alternatif (tombol "lihat sebagai tabel"), dan warna bidang selalu disertai teks kode bidang (tidak mengandalkan warna saja).
+- Bahasa antarmuka: Indonesia. Istilah teknis (TF-IDF, cosine, BM25, Precision@k) tetap dalam bentuk aslinya, dengan tooltip penjelasan.
+
+### 12.6 Konten dan copywriting
+
+Nada bicaranya ramah tapi lugas, menyapa pengguna dengan "kamu" di bagian pengguna dan bahasa netral di halaman analisis. Pesan kesalahan selalu menjelaskan apa yang terjadi dan apa yang bisa dilakukan, misalnya: *"Kurung tutup di posisi 14 tidak punya pasangan. Hapus atau tambahkan kurung buka."*
+
+---
+
+## 13. Non-Functional Requirements
+
+| Aspek | Persyaratan |
+| :-- | :-- |
+| Performa API | p95 `/api/search` < 300 ms (panas); muat indeks saat cold start < 1,5 detik; ukuran indeks ≤ 5 MB |
+| Performa frontend | LCP < 2,5 detik, CLS < 0,1, JS halaman awal < 200 KB gzip; Recharts dan KaTeX dimuat secara *lazy* hanya di halaman yang membutuhkan |
+| Ketersediaan | bergantung pada Vercel Hobby; cold start ditangani dengan pesan UI dan ping `/api/health` saat Beranda dimuat (*warm-up*) |
+| Keamanan | input divalidasi (panjang, tipe); snippet di-escape; tidak ada eksekusi kode dari input; tanpa rahasia atau env var; header keamanan dasar (`X-Content-Type-Options`, `Referrer-Policy`) di `next.config.ts` |
+| Privasi | tidak ada pelacakan pengguna; kontak di teks lowongan sudah dianonimkan (§4.4 langkah 8); penilaian di Mode Penilaian hanya disimpan di browser |
+| Reproduksibilitas | seed 42 di semua langkah acak; `SOURCE.json` dengan SHA-256; versi dependensi di-pin (`requirements*.txt`, `package-lock.json`); `.python-version` = 3.12 |
+| Keterpeliharaan | type hints di seluruh `ir/`; docstring dengan rumus; ruff + black (Python) dan ESLint + Prettier (TS) |
+| Portabilitas | jalan di Windows, macOS, dan Linux; skrip memakai `pathlib` |
+| Determinisme | hasil pencarian identik untuk input yang sama di lokal dan Vercel (diuji dengan snapshot test) |
+
+---
+
+## 14. Struktur Repo
+
+```
+temukerja/
+├─ app/                          # Next.js App Router
+│  ├─ layout.tsx                 # font, tema, header, footer
+│  ├─ page.tsx                   # Beranda
+│  ├─ cari/page.tsx
+│  ├─ lowongan/[id]/page.tsx
+│  ├─ bandingkan/page.tsx
+│  ├─ lab/page.tsx
+│  ├─ hitung/page.tsx
+│  ├─ evaluasi/page.tsx
+│  ├─ dataset/page.tsx
+│  ├─ tentang/page.tsx
+│  ├─ anotasi/page.tsx           # hanya development
+│  └─ globals.css                # design tokens
+├─ components/                   # ui/ (primitif), search/, lab/, calc/, eval/, charts/
+├─ lib/                          # api.ts (klien), types.ts, bidang.ts (warna), format.ts
+├─ public/                       # ikon, og-image, data/commits.json
+├─ api/
+│  └─ index.py                   # FastAPI app (entry Vercel Python Function)
+├─ ir/                           # paket Python inti — ditulis sendiri
+│  ├─ __init__.py
+│  ├─ config.py                  # path, seed, PreprocessOptions, VSMConfig, BM25Config
+│  ├─ text.py                    # pembersihan, normalisasi, tokenisasi
+│  ├─ stopwords.py
+│  ├─ stemmer.py                 # pembungkus PySastrawi + cache + pengecualian
+│  ├─ preprocess.py              # analyze() → Analysis (keluaran per tahap)
+│  ├─ index.py                   # InvertedIndex: build, save, load
+│  ├─ boolean.py                 # lexer, shunting-yard, evaluator
+│  ├─ vsm.py                     # TF/IDF varian, bobot, cosine, explain
+│  ├─ bm25.py                    # BM25, explain
+│  ├─ ranking.py                 # sort + tie-breaking + top-k + snippet
+│  ├─ metrics.py                 # P@k, R@k, AP, RR, nDCG, kappa
+│  ├─ search.py                  # fasad: search(), compare()
+│  └─ schemas.py                 # model Pydantic
+├─ scripts/
+│  ├─ build_dataset.py
+│  ├─ build_index.py
+│  ├─ make_pool.py
+│  ├─ run_evaluation.py          # --all untuk semua eksperimen
+│  └─ export_commits.py          # untuk halaman Tentang
+├─ data/
+│  ├─ raw/SOURCE.json            # (CSV mentah diabaikan git)
+│  ├─ processed/                 # corpus.csv, profile.json, build_log.json, samples_before_after.json
+│  ├─ resources/                 # stopwords_id.txt, stopwords_en.txt, stopwords_domain.txt,
+│  │                             # normalization.csv, stem_exceptions.txt, bidang_map.json
+│  ├─ index/default.json
+│  ├─ eval/                      # queries.csv, demo_queries.csv, qrels.csv, pool/, judgment_notes.md, analysis_notes.md
+│  └─ results/                   # evaluation.json, per_query.csv, ablation.csv, bm25_grid.csv, tables.md
+├─ tests/                        # pytest (lihat §16)
+├─ docs/
+│  ├─ PRD.md                     # dokumen ini
+│  ├─ architecture.md            # diagram Mermaid untuk Bab III
+│  ├─ manual-calculation.md      # contoh hitung manual untuk Bab IV
+│  ├─ preprocessing-decisions.md
+│  ├─ evaluation-report.md       # draf narasi Bab IV dari hasil
+│  └─ ai-disclosure.md
+├─ .github/workflows/ci.yml      # P1
+├─ requirements.txt              # runtime Vercel: fastapi, pydantic, PySastrawi
+├─ requirements-dev.txt          # + uvicorn, pytest, pytest-cov, httpx, datasets, scikit-learn, rank_bm25, ruff
+├─ package.json / package-lock.json
+├─ next.config.ts / tsconfig.json / eslint.config.mjs / postcss.config.mjs
+├─ vercel.json / .vercelignore / .python-version
+├─ .gitignore / .gitattributes / .editorconfig
+└─ README.md
+```
+
+---
+
+## 15. Deployment ke Vercel
+
+### 15.1 Konfigurasi
+
+**`vercel.json`**
+
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["sin1"],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 10,
+      "includeFiles": "{ir/**,data/index/**,data/results/**,data/resources/**,data/eval/queries.csv,data/eval/qrels.csv,data/processed/corpus.csv,data/processed/profile.json,data/processed/build_log.json,data/processed/samples_before_after.json}"
+    }
+  },
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
+}
+```
+
+- `regions: ["sin1"]` (Singapura) dipilih karena paling dekat dengan pengguna di Indonesia.
+- Aplikasi FastAPI mendaftarkan rute dengan prefiks `/api/...`, sehingga path asli tetap terbaca setelah rewrite. Hal ini diverifikasi di M6.
+- **Jangan** membuat `app/api/*` (Route Handlers Next.js), supaya tidak bentrok dengan fungsi Python di `api/`.
+
+**`requirements.txt`** (runtime saja, supaya bundle kecil): `fastapi`, `pydantic`, `PySastrawi`. Versi di-pin.
+
+**`.python-version`**: `3.12`.
+
+**`.vercelignore`**: `data/raw/`, `data/eval/pool/`, `tests/`, `docs/`, `scripts/`, `.github/`, `*.ipynb`.
+
+**`next.config.ts`**: `rewrites()` yang mengarahkan `/api/:path*` ke `http://127.0.0.1:8000/api/:path*` **hanya** saat `process.env.NODE_ENV === "development"`, ditambah header keamanan.
+
+### 15.2 Langkah deploy
+
+1. Push repo ke GitHub (repo privat atau publik sesuai keputusan kelompok).
+2. Di Vercel: **Add New Project → Import** repo. Framework terdeteksi sebagai Next.js. Tidak perlu env var.
+3. Deploy. Vercel membangun Next.js dan membundel `api/index.py` beserta `requirements.txt` dan `includeFiles`.
+4. Verifikasi pasca-deploy (checklist M6): `GET /api/health` mengembalikan `ok` dengan `docs = 400`; pencarian Q01 dengan tiga metode; `/hitung` dengan contoh mini menampilkan 0,346242; `/evaluasi` termuat; Lighthouse sesuai target.
+5. Setiap push ke `main` memicu deploy produksi, dan setiap branch atau PR mendapat Preview URL.
+6. Alternatif lewat CLI: `npm i -g vercel` → `vercel` (preview) → `vercel --prod`.
+
+### 15.3 Batasan dan mitigasi
+
+| Batasan Vercel | Dampak | Mitigasi |
+| :-- | :-- | :-- |
+| Filesystem read-only (kecuali `/tmp`) | tidak bisa menulis qrels atau membangun indeks di produksi | indeks dan hasil evaluasi di-commit; halaman `/anotasi` dinonaktifkan di produksi |
+| Cold start fungsi Python | permintaan pertama lambat (1–3 detik) | indeks dimuat sekali per instance (variabel modul); warm-up dari Beranda; pesan UI saat lambat |
+| `maxDuration` (Hobby) | permintaan berat bisa timeout | semua endpoint < 1 detik; evaluasi diprakomputasi |
+| Ukuran bundle fungsi | dependensi besar memperlambat cold start | tanpa NumPy, pandas, atau scikit-learn di runtime |
+| Versi Python runtime | perbedaan perilaku dengan lokal | lokal memakai Python 3.12 (direkomendasikan `py -3.12` atau `uv`); CI memakai 3.12 |
+
+### 15.4 Menjalankan lokal (target README)
+
+```bash
+# 1. Python (3.12)
+py -3.12 -m venv .venv && .venv\Scripts\activate          # macOS/Linux: python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+# 2. (opsional) bentuk ulang data, indeks, dan evaluasi — hasilnya sudah ada di repo
+python scripts/build_dataset.py && python scripts/build_index.py && python scripts/run_evaluation.py --all
+# 3. Node
+npm install
+# 4. Jalankan keduanya sekaligus (concurrently: uvicorn :8000 + next dev :3000)
+npm run dev
+```
+
+---
+
+## 16. Strategi Pengujian
+
+| Lapisan | Berkas | Yang diuji |
+| :-- | :-- | :-- |
+| Preprocessing | `tests/test_text.py`, `test_preprocess.py` | pembersihan `U+FFFD`, URL, telepon; setiap aturan normalisasi; tokenisasi alfanumerik; stopword; stemming plus pengecualian; dokumen dan query lewat jalur yang sama |
+| Indeks | `test_index.py` | tf, df, doc_len, avgdl pada korpus mini; simpan → muat menghasilkan objek identik; penolakan saat `corpus_sha256` tidak cocok |
+| Boolean | `test_boolean.py` | prioritas NOT > AND > OR; AND implisit; kurung bersarang; alias DAN/ATAU/BUKAN; NOT di awal; operand stopword dihapus; kesalahan sintaks beserta posisinya; fixture §7 |
+| VSM | `test_vsm.py`, `test_manual_calc.py` | angka fixture §7 hingga 1e-6; jumlah kontribusi = skor; varian TF/IDF; istilah OOV; IDF 0 |
+| BM25 | `test_bm25.py` | angka fixture §7; batas b = 0 dan b = 1; urutan dibandingkan dengan `rank_bm25` |
+| Ranking | `test_ranking.py` | tie-breaking a→d dengan fixture khusus; Top-k; filter tidak mengubah skor |
+| Metrik | `test_metrics.py` | P@k, R@k, AP, RR, nDCG, dan κ dihitung tangan pada contoh kecil (termasuk kasus 0 relevan) |
+| Pembanding | `test_crosscheck.py` | irisan Top-10 VSM vs scikit-learn ≥ 0,8 dan Spearman ≥ 0,9 pada 15 query; BM25 vs `rank_bm25` |
+| API | `test_api.py` | semua endpoint (TestClient): status code, skema, format error, `k` invalid, query kosong |
+| Snapshot | `test_snapshot.py` | Top-10 untuk 15 query × 3 metode disimpan; perubahan harus disengaja |
+| Frontend | `npm run lint`, `npm run typecheck`, `npm run build` | wajib lulus sebelum commit fitur UI |
+| E2E (P1) | `e2e/smoke.spec.ts` (Playwright) | cari → hasil muncul; ganti metode; Boolean dengan error sintaks; Hitung Manual dengan contoh mini menampilkan 0,346242 |
+
+**Definition of Done** untuk setiap fitur: tes relevan lulus, lint/typecheck lulus, keadaan loading/kosong/error ditangani, tampilan dicek di 360 px dan 1280 px, dan commit mengikuti §17.
+
+---
+
+## 17. Alur Kerja Git dan Conventional Commits
+
+### 17.1 Branch
+
+- `main` selalu bisa di-deploy, dan setiap push ke `main` memicu deploy produksi di Vercel.
+- Pekerjaan dilakukan di branch fitur: `feat/boolean-parser`, `fix/tie-breaking`, `docs/laporan-bab4`. Merge ke `main` lewat Pull Request yang **ditinjau minimal satu anggota lain** (bukti C.8). Saat implementasi awal oleh satu orang atau AI, commit langsung ke `main` diperbolehkan, tetap dengan format commit yang benar.
+
+### 17.2 Format pesan commit ([Conventional Commits 1.0.0](https://www.conventionalcommits.org/))
+
+```
+<type>(<scope>): <deskripsi singkat, imperatif, huruf kecil, tanpa titik>
+
+[badan opsional: apa dan kenapa]
+
+[footer opsional: BREAKING CHANGE: …, Refs: #12, Co-Authored-By: …]
+```
+
+| Type | Kapan |
+| :-- | :-- |
+| `feat` | fitur baru (pengguna atau API) |
+| `fix` | perbaikan bug |
+| `docs` | dokumentasi saja (PRD, README, laporan) |
+| `style` | format, tanpa mengubah logika |
+| `refactor` | perubahan struktur tanpa mengubah perilaku |
+| `perf` | peningkatan performa |
+| `test` | menambah atau memperbaiki tes |
+| `build` | dependensi, konfigurasi build |
+| `ci` | GitHub Actions |
+| `chore` | pekerjaan rutin lain (gitignore, skrip kecil) |
+| `data` *(ekstensi proyek)* | perubahan korpus, qrels, atau berkas sumber daya; dibolehkan karena Conventional Commits mengizinkan type tambahan |
+
+**Scope**: `dataset`, `preprocess`, `index`, `boolean`, `vsm`, `bm25`, `ranking`, `metrics`, `eval`, `api`, `ui`, `search`, `lab`, `calc`, `compare`, `dataset-page`, `deploy`, `prd`, `readme`.
+
+**Contoh**
+
+```
+feat(boolean): add shunting-yard parser with NOT/AND/OR precedence
+fix(ranking): round scores to 6 decimals before tie-breaking
+test(vsm): validate cosine against manual fixture to 1e-6
+data(eval): add verified qrels for Q01-Q05 (annotators A, B)
+build(deploy): add vercel.json with python function includeFiles
+docs(prd): update PRD for vercel hosting and entry-level case study
+```
+
+### 17.3 Aturan tambahan
+
+- Satu commit = satu perubahan logis, dan setiap commit sebaiknya tetap lulus tes.
+- Jangan commit `data/raw/*.csv`, `.env*`, `node_modules`, `.venv`, atau `.vercel`.
+- Commit yang dibantu AI memakai footer `Co-Authored-By` yang jujur (sejalan dengan H.2).
+- Tag rilis: `v1.0.0` saat siap presentasi; `CHANGELOG.md` bisa dibangkitkan dari riwayat commit (P2).
+
+---
+
+## 18. Milestone Implementasi
+
+Urutan ini dipakai saat implementasi. Setiap milestone diakhiri dengan tes yang lulus dan commit-commit konvensional.
+
+| M | Nama | Keluaran | Contoh commit | Gerbang |
+| :-- | :-- | :-- | :-- | :-- |
+| M0 | Scaffold | Next.js + Tailwind + struktur `ir/`, `api/`, `scripts/`, `tests/`; tooling (ruff, ESLint, Prettier); `npm run dev` menjalankan dua server | `build: scaffold next.js app with tailwind`, `build(api): add fastapi entry and python tooling` | `npm run build` dan `pytest` (kosong) lulus |
+| M1 | Dataset | `build_dataset.py`, `bidang_map.json`, `corpus.csv` (±400), `profile.json`, `SOURCE.json`, contoh sebelum/sesudah | `feat(dataset): build stratified entry-level corpus from glints` | ≥ 300 dokumen, 10 bidang terisi, angka build_log tercatat |
+| M2 | Preprocessing | `text.py`, `stopwords.py`, `stemmer.py`, `preprocess.py`, berkas sumber daya, tes | `feat(preprocess): add normalization dictionary for entry-level jobs` | tes preprocessing lulus |
+| M3 | Indeks + model | `index.py`, `boolean.py`, `vsm.py`, `bm25.py`, `ranking.py`, `build_index.py`, tes fixture §7 dan pembanding | `feat(vsm): implement tf-idf weighting and cosine scoring` | fixture cocok hingga 1e-6; pembanding lulus |
+| M4 | API | `api/index.py` + `ir/search.py` + `schemas.py`, semua endpoint §11, tes API | `feat(api): add search, explain, and metrics endpoints` | `test_api.py` lulus; Swagger tampil |
+| M5 | UI inti | design tokens, layout, Beranda, Cari (termasuk Mode Penilaian), Detail | `feat(ui): add search page with score bars and explain panel` | semua butir E.6 terpenuhi di UI |
+| M6 | UI analisis | Lab, Hitung Manual, Bandingkan, Dataset, Tentang | `feat(calc): add step-by-step tf-idf worksheet` | — |
+| M7 | Evaluasi | `metrics.py`, `make_pool.py`, query uji, qrels draf AI, `run_evaluation.py --all`, halaman Evaluasi | `feat(eval): add pooled evaluation with ablation and bm25 grid` | `evaluation.json` lengkap; banner draf tampil |
+| M8 | Siap deploy | `vercel.json`, `.vercelignore`, `.python-version`, header keamanan, README lengkap, `ai-disclosure.md`, dokumen pendukung laporan, CI | `build(deploy): configure vercel python function and rewrites` | `next build` lulus; checklist §15.2 lulus di preview |
+| M9 | Anotasi manusia *(kelompok)* | qrels terverifikasi, κ, analisis | `data(eval): replace ai drafts with verified judgments` | banner draf hilang; angka siap masuk laporan |
+
+---
+
+## 19. Pemetaan Rubrik dan Checklist Ketentuan UAS
 
 | Komponen rubrik | Bobot | Bukti di proyek |
-| :---- | :---- | :---- |
-| Analisis masalah, tema, kualitas dataset | 10% | Bagian 3 dan 4; halaman Dataset; Bab I dan III laporan |
-| Text preprocessing | 15% | Bagian 6.1; halaman Preprocessing Lab; contoh sebelum dan sesudah; ablasi stemming dan stopword |
-| Boolean, TF-IDF, VSM | 25% | Bagian 6.3 dan 6.4; halaman Perhitungan Manual; unit test; contoh hitung manual di Bab IV |
-| Ranking dan Top-k | 10% | Bagian 6.5; Top-5 dan Top-10 di UI; aturan tie-breaking |
-| Evaluasi dan analisis | 15% | Bagian 10; halaman Evaluasi; run\_evaluation.py; analisis false positive dan false negative |
-| Fungsionalitas dan antarmuka | 10% | Bagian 8 dan 9; semua butir E.6 |
-| Laporan dan reproducibility | 10% | requirements.txt, README, seed tetap, skrip pembangun data, indeks, dan evaluasi |
-| Presentasi dan kontribusi individu | 5% | Pembagian modul (Bagian 13), simulasi tanya jawab, riwayat commit per anggota |
+| :-- | :-- | :-- |
+| Analisis masalah, tema, kualitas dataset | 10% | §1, §3, §4; halaman Dataset (corong pipeline, profiling); `SOURCE.json`; Bab I & III |
+| Text preprocessing | 15% | §6.1; Lab Preprocessing; `samples_before_after.json`; ablasi P-* (§9.2); `preprocessing-decisions.md` |
+| Boolean, TF-IDF, VSM | 25% | §6.3–6.4; Hitung Manual; fixture §7 + unit test; pembanding scikit-learn; Bab IV |
+| Ranking dan Top-k | 10% | §6.6; Top-5/10 di UI; badge seri + `tie_break`; tes ranking |
+| Evaluasi dan analisis | 15% | §8–9; halaman Evaluasi; `run_evaluation.py`; MAP, MRR, nDCG, κ, ablasi, BM25 grid; analisis kesalahan |
+| Fungsionalitas dan antarmuka | 10% | §11–12; URL Vercel; Mode Penilaian; Bandingkan |
+| Laporan dan reproducibility | 10% | README ≤ 5 perintah; seed; SHA-256; versi di-pin; `tables.md`; diagram Mermaid; CI |
+| Presentasi dan kontribusi individu | 5% | §20 pembagian modul; riwayat Conventional Commits per anggota; halaman Tentang |
 
 **Checklist syarat wajib** (sumber: PDF ketentuan UAS)
 
-* ☐ Kelompok maksimal 3 orang; judul dan studi kasus berbeda dari kelompok lain (C.1, C.2)  
-* ☐ Aplikasi bisa dijalankan dan didemokan, bukan hanya desain (C.3)  
-* ☐ Dataset minimal 100 dokumen, punya ID, teks, judul, sumber dijelaskan (C.4, E.1)  
-* ☐ Contoh dokumen sebelum dan sesudah diproses (E.1.5)  
-* ☐ Case folding, tokenisasi, stopword, stemming, normalisasi, dengan contoh tiap tahap (E.2)  
-* ☐ Boolean AND, OR, NOT, dan keterbatasannya dijelaskan (E.3)  
-* ☐ TF, IDF, TF-IDF, vektor dokumen dan query, cosine similarity (E.3)  
-* ☐ Contoh hitung manual: minimal satu query dan beberapa dokumen (E.3)  
-* ☐ Skor similarity, urutan menurun, tampilan peringkat dan skor (E.4)  
-* ☐ Pilihan Top-5 dan Top-10 serta tie-breaking (E.4)  
-* ☐ Minimal 10 query uji dengan relevance judgment berkriteria (E.5)  
-* ☐ Precision@5, Precision@10, Recall@10 (bila memungkinkan), keterbatasan evaluasi disebut (E.5)  
-* ☐ Perbandingan Boolean vs VSM (E.5)  
-* ☐ Kesimpulan berdasarkan hasil uji, bukan klaim "sistem berhasil" (E.5)  
-* ☐ UI: input query, tombol Search, pilihan metode, pilihan Top-k, daftar hasil, skor dan peringkat, informasi relevan (E.6)  
-* ☐ Source code, dataset atau tautan, requirements, README, contoh query (F.1)  
-* ☐ Laporan PDF lima bab dan daftar pustaka (F.2)  
-* ☐ Video demo 5 sampai 10 menit dengan tujuh topik wajib (F.3)  
-* ☐ Presentasi 7 menit dan tanya jawab 5 menit; semua anggota siap menjawab (F.4)  
-* ☐ Penggunaan AI, tutorial, dan library diungkapkan jujur (H.2)  
-* ☐ Seluruh kode dipahami dan diverifikasi anggota (H.3)  
-* ☐ Hasil dapat direproduksi dari instruksi yang diserahkan (H.7)
+- ☐ Kelompok maksimal 3 orang; judul dan studi kasus berbeda dari kelompok lain (C.1, C.2)
+- ☐ Aplikasi bisa dijalankan dan didemokan, bukan hanya desain (C.3) — **lokal dan URL Vercel**
+- ☐ Dataset ≥ 100 dokumen, punya ID, teks, judul, sumber dijelaskan (C.4, E.1.1–4)
+- ☐ Contoh dokumen sebelum dan sesudah diproses (E.1.5)
+- ☐ Case folding, tokenisasi, stopword, stemming, normalisasi, dengan contoh tiap tahap dan pengaruhnya (E.2)
+- ☐ Boolean AND, OR, NOT; hasil yang memenuhi kondisi; keterbatasannya dijelaskan (E.3)
+- ☐ TF, IDF, TF-IDF, vektor dokumen dan query, cosine similarity (E.3)
+- ☐ Contoh hitung manual minimal satu query dan beberapa dokumen (E.3)
+- ☐ Skor similarity, urutan menurun, tampilan peringkat dan skor (E.4.1–3)
+- ☐ Pilihan Top-5 dan Top-10 (E.4.4); tie-breaking (E.4.5)
+- ☐ ≥ 10 query uji dengan relevance judgment berkriteria (E.5.1–2)
+- ☐ Precision@5, Precision@10, Recall@10 (E.5.3–4); keterbatasan evaluasi disebut
+- ☐ Analisis dokumen relevan dan tidak relevan (E.5.5)
+- ☐ Perbandingan Boolean vs VSM (E.5.6), ditambah BM25, MAP, dan MRR
+- ☐ Kesimpulan berdasarkan hasil uji (E.5 "Penting")
+- ☐ UI: input query, tombol Search, pilihan metode, pilihan Top-k, daftar hasil, skor dan peringkat, informasi relevan (E.6.1–7)
+- ☐ Source code, dataset atau tautan, requirements, README, contoh query (F.1)
+- ☐ Laporan PDF lima bab + daftar pustaka (F.2), bahannya dari `docs/` dan `data/results/tables.md`
+- ☐ Video demo 5–10 menit dengan tujuh topik wajib (F.3)
+- ☐ Presentasi 7 menit dan tanya jawab 5 menit; semua anggota siap (F.4)
+- ☐ Penggunaan AI, tutorial, dan library diungkapkan jujur (H.2) — `docs/ai-disclosure.md`
+- ☐ Seluruh kode dipahami dan diverifikasi anggota (H.3)
+- ☐ Sumber dataset dan referensi dicantumkan (H.4)
+- ☐ Hasil dapat direproduksi dari instruksi (H.7)
+- ☐ Penamaan berkas pengumpulan `UAS_IR_Kelas_Kelompok_JudulProject` (I)
+- ☐ Persyaratan minimum kelulusan J.1–J.7 terpenuhi
 
-## **12\. Struktur Repo dan Luaran Wajib**
+---
 
-Satu repo berisi backend, frontend, data, skrip, dan dokumen. Orang lain harus bisa menjalankannya dari README tanpa bertanya.
+## 20. Luaran, Timeline, dan Pembagian Peran
 
-job-ir/  
-  backend/  
-    app/  
-      main.py            \# FastAPI, rute /api  
-      config.py          \# path, seed, varian TF dan IDF  
-      schemas.py         \# model Pydantic  
-      ir/  
-        preprocess.py    \# pembersihan, normalisasi, tokenisasi, stopword, stemming  
-        index.py         \# indeks terbalik, df, panjang dokumen  
-        boolean.py       \# parser dan evaluator Boolean  
-        vsm.py           \# TF, IDF, TF-IDF, cosine  
-        ranking.py       \# urutan, Top-k, tie-breaking  
-        evaluation.py    \# P@k, R@k, AP, MAP, MRR  
-    tests/               \# pytest: preprocessing, Boolean, hitung manual, ranking, metrik  
-    requirements.txt  
-  frontend/              \# React \+ Vite \+ TypeScript  
-  data/  
-    raw/                 \# snapshot sumber \+ hash dan tanggal unduh  
-    processed/corpus.csv  
-    index/  
-    eval/                \# queries.csv, qrels.csv, judgment\_notes.md  
-  scripts/  
-    build\_dataset.py  
-    build\_index.py  
-    run\_evaluation.py  
-  results/               \# keluaran evaluasi (CSV)  
-  docs/  
-    laporan/             \# sumber laporan  
-    ai-disclosure.md     \# pengungkapan penggunaan AI dan library (H.2)  
-  README.md  
-**Menjalankan dari nol** (target README, tidak lebih dari lima perintah inti)
+### 20.1 Luaran
 
-cd backend && python \-m venv .venv && source .venv/bin/activate  
-pip install \-r requirements.txt  
-python ../scripts/build\_dataset.py && python ../scripts/build\_index.py  
-uvicorn app.main:app \--reload  
-cd ../frontend && npm install && npm run dev  
-Gunakan Python 3.11 atau 3.12, karena PySastrawi 1.2.1 mendeklarasikan dukungan sampai 3.12.
+| Luaran | Isi minimal | Didukung oleh repo |
+| :-- | :-- | :-- |
+| Source code dan dataset | kode lengkap, `corpus.csv` + tautan sumber, requirements, README, contoh query | seluruh repo; `data/eval/queries.csv`, `demo_queries.csv` |
+| Laporan PDF | Bab I–V + daftar pustaka (F.2) | `docs/architecture.md` (diagram Bab III), `docs/manual-calculation.md` (Bab IV), `data/results/tables.md`, `docs/evaluation-report.md` |
+| Video demo 5–10 menit | masalah dan tujuan → dataset → input query → ranking → Top-k → ringkasan evaluasi → kontribusi | usulan alur: 1′ masalah, 1′ dataset, 3′ demo (Cari, Lab, Hitung), 1′ Top-k & Bandingkan, 2′ Evaluasi, 1′ kontribusi |
+| Presentasi + demo langsung | 7′ presentasi, 5′ tanya jawab | URL Vercel + cadangan lokal; Mode Penilaian untuk P@5 langsung; 5 query cadangan |
+| File presentasi | slide | dibuat kelompok; tangkapan layar dari aplikasi |
+| Dokumen pembagian tugas | anggota, modul, bukti commit | `/tentang` + `git shortlog -sn` |
 
-**Luaran yang dikumpulkan**
+### 20.2 Timeline (usulan; isi tanggal sesuai jadwal resmi)
 
-| Luaran | Isi minimal | Catatan |
-| :---- | :---- | :---- |
-| Source code dan dataset | kode lengkap, sampel korpus atau tautan sumber, requirements.txt, README, contoh query | tautan sumber boleh bila distribusi dataset dibatasi (F.1) |
-| Laporan PDF | Bab I sampai V dan daftar pustaka sesuai kerangka F.2 | angka Bab IV disalin dari results/, bukan diketik ulang |
-| Video demo 5 sampai 10 menit | masalah dan tujuan; dataset; demo input query; hasil dan ranking; Top-k; ringkasan evaluasi; kontribusi anggota | usulan alur: 1 menit masalah, 1 menit dataset, 3 menit demo, 1 menit Top-k, 2 menit evaluasi, 1 menit kontribusi |
-| Presentasi dan demo langsung | 7 menit presentasi, 5 menit tanya jawab dan uji langsung | siapkan 5 query cadangan dan bukti perhitungan manual untuk query baru dari dosen |
-| Pengungkapan AI | docs/ai-disclosure.md | wajib jujur: bagian mana yang dibantu AI, apa yang diverifikasi sendiri (H.2, H.3) |
+Batas pengumpulan di PDF masih tertulis "[UAS]" dan presentasi di "pertemuan ke-15". Usulan durasi dalam hari kerja:
 
-## **13\. Timeline dan Pembagian Peran**
+| Fase | Hari | Isi | Gerbang |
+| :-- | :-- | :-- | :-- |
+| 0 | H1–H2 | M0–M1: scaffold, dataset, profiling | korpus final ≥ 300 dokumen |
+| 1 | H3–H6 | M2–M4: preprocessing, model, API, tes | fixture cocok; tes lulus |
+| 2 | H7–H10 | M5–M6: UI | semua butir E.6 tampil |
+| 3 | H8–H12 | M7 + M9: pool, anotasi manusia, evaluasi (paralel dengan fase 2) | qrels terverifikasi |
+| 4 | H11–H12 | M8: deploy Vercel, README, CI | checklist §15.2 lulus |
+| 5 | H13–H16 | laporan, video, slide, dua kali simulasi tanya jawab | siap presentasi |
 
-![rencana kerja · 5 fase dan 4 gerbang][image2]
+Bila waktu lebih pendek, potong P2 lebih dulu, lalu P1. **Jangan pernah memotong P0 atau evaluasi.**
 
-rencana kerja · 5 fase dan 4 gerbang
-
-Durasi di atas adalah usulan dalam hari kerja. Ketentuan UAS menulis batas pengumpulan hanya sebagai "\[UAS\]" dan presentasi di pertemuan ke-15, jadi tanggal sebenarnya harus diisi kelompok. Bila waktu lebih pendek, potong P2 lebih dulu, lalu P1. Jangan pernah memotong P0 atau evaluasi.
-
-**Gerbang**
-
-* Korpus final (H3): minimal 200 dokumen, sumber dan sampling tercatat. Tanpa ini, jangan mulai Fase 1\.  
-* Backend P0 lolos tes (H8): preprocessing, Boolean, VSM, ranking, dan hitung manual cocok. Setelah ini evaluasi bisa jalan.  
-* Qrels selesai (H11): semua pool dinilai, 30% di antaranya oleh dua penilai. Angka evaluasi baru boleh masuk laporan.  
-* Latihan presentasi (H16): dua kali simulasi tanya jawab, termasuk query baru acak.
-
-**Pembagian peran** (asumsi kelompok 3 orang; sesuaikan bila jumlahnya berbeda)
+### 20.3 Pembagian peran (asumsi kelompok 3 orang)
 
 | Anggota | Modul utama | Meninjau kode milik |
-| :---- | :---- | :---- |
-| A | data: build\_dataset.py, preprocessing, relevance judgment, run\_evaluation.py; Bab III dan IV bagian evaluasi | B |
-| B | mesin IR: indeks, Boolean, VSM, ranking, API, unit test; Bab II dan IV bagian algoritma | C |
-| C | frontend, README, laporan Bab I dan V, video demo | A |
+| :-- | :-- | :-- |
+| A — *[nama, NIM]* | data dan evaluasi: `build_dataset.py`, preprocessing, `make_pool.py`, anotasi, `run_evaluation.py`; Bab III & IV-evaluasi | B |
+| B — *[nama, NIM]* | mesin IR dan API: indeks, Boolean, VSM, BM25, ranking, `api/`, tes; Bab II & IV-algoritma | C |
+| C — *[nama, NIM]* | frontend dan deploy: Next.js, design system, halaman, Vercel, README; Bab I & V, video | A |
 
-Aturan agar nilai individu aman: setiap pull request ditinjau satu orang lain; dua penilai relevansi berasal dari dua anggota berbeda; ketiga anggota ikut menghitung manual satu query bersama sebelum laporan ditulis; dan tiap anggota mampu menjelaskan modul anggota lain (butir C.8 dan H.3).
+Aturan agar nilai individu aman: setiap PR ditinjau satu orang lain; dua anotator berasal dari dua anggota berbeda; ketiganya ikut menghitung manual satu query bersama sebelum laporan ditulis; dan setiap anggota mampu menjelaskan modul anggota lain (C.8, H.3).
 
-## **14\. Risiko dan Mitigasi**
+---
 
-Risiko terbesar ada di data dan penilaian relevansi, bukan di kode. Keduanya harus ditangani sejak Fase 0\.
+## 21. Risiko dan Mitigasi
 
 | Risiko | Dampak | Mitigasi |
-| :---- | :---- | :---- |
-| Isi dataset berbeda dari yang tertulis di halaman Hugging Face (kolom kosong, bahasa campur, periode tidak jelas) | korpus tidak layak atau butuh pembersihan besar | profiling di hari pertama; bila gagal, pindah ke alternatif di Bagian 4 sebelum menulis kode retrieval |
-| Syarat penggunaan Glints atas konten asli | masalah etika atau pelanggaran akademik | pakai untuk keperluan akademik nonkomersial, hapus data pribadi, serahkan sampel dan tautan sumber, tuliskan di laporan |
-| Kelompok lain memakai dataset dan tema yang sama | dianggap menyalin | aturan sampling, query uji, qrels, dan fitur sendiri; riwayat commit; konfirmasi judul ke dosen |
-| Relevance judgment subjektif dan tidak konsisten | metrik tidak bisa dipercaya | kriteria tertulis, dua penilai, Cohen's kappa, catatan kasus abu-abu |
-| Pool judgment tidak lengkap | Recall@10 terlalu optimistis | pool dari banyak konfigurasi, 5 dokumen acak sebagai pemeriksaan, keterbatasan ditulis |
-| Stemming Sastrawi merusak istilah Inggris atau teknis | recall turun atau hasil aneh | kamus normalisasi, ablasi B vs A, stemming Porter untuk Inggris sebagai P2 |
-| Perbandingan Boolean vs VSM dianggap tidak adil | analisis lemah | jelaskan perbedaan keluaran (himpunan vs peringkat), pakai metrik himpunan untuk Boolean, bandingkan kualitatif per tipe query |
-| Query baru dari dosen menghasilkan hasil kosong atau aneh saat demo | kehilangan nilai demo | pesan hasil kosong yang informatif, halaman Hitung Manual untuk menjelaskan, latihan dengan 20 query acak |
-| Anggota tidak paham modul orang lain | nilai individu turun | rotasi review kode berpasangan, simulasi tanya jawab dua kali sebelum presentasi |
-| Waktu mepet menjelang batas pengumpulan | fitur P1 dan P2 tidak selesai | kunci semua P0 lebih dulu; P1 dan P2 dipotong tanpa mengubah laporan; sisakan 3 hari terakhir untuk laporan dan video |
-| Dataset di Hugging Face dihapus atau diubah | kode tidak bisa direproduksi | simpan snapshot dan hash di data/raw/; serahkan sampel korpus bersama kode |
+| :-- | :-- | :-- |
+| Dataset tidak sesuai asumsi (**sudah terjadi**: lowongan TI hampir tidak ada) | studi kasus harus diganti | profiling dilakukan sebelum menulis kode; studi kasus diganti ke level pemula (§3.3) |
+| Duplikat lintas kategori di sumber | dokumen kembar mendominasi hasil | dedup berbasis hash deskripsi (§4.4 langkah 4) |
+| Karakter rusak (`U+FFFD`) dan teks campur bahasa | token sampah; recall turun | tahap pembersihan dan kamus normalisasi; ablasi P-NONORM |
+| Sastrawi merusak istilah Inggris atau merek | hasil aneh | `stem_exceptions.txt`; ablasi P-NOSTEM; dibahas di laporan |
+| Sebagian bidang punya < 40 dokumen pemula | korpus tidak seimbang | isi dari bidang lain dan catat; minimum keras 300 dokumen |
+| PySastrawi tidak resmi mendukung Python 3.13+ | error di lokal (laptop memakai Python 3.14) | standarkan Python 3.12 (`.python-version`, README, CI); PySastrawi adalah Python murni sehingga kemungkinan tetap jalan, tapi tidak diandalkan |
+| Cold start dan batas Vercel | demo lambat atau gagal | warm-up, indeks kecil, tanpa NumPy; **cadangan demo lokal** di laptop presentasi |
+| Rewrite `/api/*` ke fungsi Python bentrok dengan routing Next.js | 404 di produksi | tidak memakai `app/api`; diverifikasi di Preview Deployment pada M8 |
+| Relevance judgment subjektif | metrik tidak dapat dipercaya | kriteria bertingkat tertulis, dua anotator, κ, catatan kasus abu-abu |
+| Pool tidak lengkap | Recall@10 terlalu optimistis | pool dari banyak konfigurasi; 5 dokumen acak sebagai pemeriksaan; keterbatasan ditulis |
+| Label draf AI terbawa ke laporan | pelanggaran akademik (H.2, H.3) | flag `verified`, banner UI, peringatan skrip, aturan §8.4 |
+| Overfitting parameter BM25 ke 15 query | kesimpulan menyesatkan | default tetap; grid hanya sebagai analisis sensitivitas |
+| Kelompok lain memakai dataset sama | dianggap menyalin | aturan sampling, normalisasi, query, qrels, dan fitur sendiri; riwayat commit |
+| Query baru dari dosen menghasilkan hasil kosong atau aneh | kehilangan nilai demo | pesan kosong yang informatif; Bandingkan dan Hitung Manual untuk menjelaskan; latihan dengan 20 query acak |
+| Anggota tidak paham kode yang dibantu AI | nilai individu turun | review berpasangan; sesi walkthrough kode per modul; simulasi tanya jawab |
+| Dataset dihapus dari Hugging Face | tidak bisa direproduksi | `corpus.csv` di-commit; snapshot dan SHA-256 di `SOURCE.json` |
 
-## **15\. Referensi dan Sumber**
+---
 
-Halaman berikut sudah dibuka saat menyusun PRD dan dasar untuk daftar pustaka laporan:
+## 22. Etika, Lisensi, dan Pengungkapan AI
 
-* [alflax77/glints-job-scraping (Hugging Face)](https://huggingface.co/datasets/alflax77/glints-job-scraping): 75,7 ribu baris, lisensi MIT, 12 kolom, Indonesia dan Inggris.  
-* [RantiRepo/job-classification-dataset (Hugging Face)](https://huggingface.co/datasets/RantiRepo/job-classification-dataset): 8.584 baris, lisensi tidak tercantum, dataset card kosong.  
-* [Job Skill Requirements from IT Job Advertisements, Indonesian IT Sector (Mendeley Data)](https://data.mendeley.com/datasets/zzy8v7ggkz): CC BY 4.0; satu baris per keterampilan.  
-* [PySastrawi 1.2.1 (PyPI)](https://pypi.org/project/PySastrawi/): stemmer bahasa Indonesia, lisensi MIT, Python 3.8 sampai 3.12.  
-* [Manning, Raghavan, dan Schütze. *Introduction to Information Retrieval*. Cambridge University Press, 2008](https://nlp.stanford.edu/IR-book/): acuan Boolean, TF-IDF, cosine, dan metrik evaluasi; versi online gratis.
+- **Lisensi dataset**: MIT dari pengunggah. Lisensi itu tidak otomatis menghapus syarat penggunaan Glints atas konten aslinya, dan dataset card sendiri menulis "for educational purposes only". Karena itu proyek dipakai untuk **keperluan akademik nonkomersial**, hanya menyimpan sampel ±400 dokumen yang sudah dianonimkan, dan menautkan sumber aslinya (diizinkan butir F.1). Metode scraping sumber (reverse-engineering API tidak resmi) disebut di Bab III sebagai catatan etika.
+- **Data pribadi**: email, nomor telepon, dan tautan kontak di teks lowongan dihapus. Nama perusahaan tetap ditampilkan karena merupakan informasi publik lowongan.
+- **Pengungkapan AI** (`docs/ai-disclosure.md`, H.2): mencatat bagian mana yang dibantu AI (misalnya scaffold kode, draf PRD, draf label relevansi), apa yang diverifikasi sendiri oleh anggota, dan bagaimana caranya. Commit yang dibantu AI memakai footer `Co-Authored-By`.
+- **Library**: semua library dan versinya dicantumkan di README dan daftar pustaka. Algoritma inti tidak memakai library jadi (§6).
 
-Yang belum diperiksa dan perlu dilengkapi di daftar pustaka laporan: dokumentasi FastAPI, React, Vite, NumPy, pandas, NLTK (stopword), serta halaman Kaggle LinkedIn Job Postings bila dipakai sebagai cadangan.
+---
 
-[image1]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkAAAAGrCAIAAACnk7+9AAB+hElEQVR4XuydeXQUVfr33/+box70uLweN9R5R2ccHdf5jTruPzdGBER2BWQREGURZN8FEdlBFgVBNhHZkZ0EyEICJJAQ1iwkkAAJYQshgUCs99v1kMebW93pStLpru48n3NPn+c+detW1d2+91Z1V/8fQxAEQRBCkP+jOwRBEAQhFBABEwRBEEISETBBEAQhJBEBEwRBEEISETBBEAQhJBEBEwRBEEISETBBEAQhJBEBEwRBEEISETBBEAQhJBEBEwRBEEISETBBEAQhJBEBEwRBEEISETBBEAQhJBEBEwRBEEISETBBEAQhJBEBEwRBEEKS6grYnj17SktLdW+VcJnoXk+0bt26fv36ureM+ia61wa///57w4YNYaxfv97mmTA44tChQ3VveS5dulTZbCtm/PjxH3zwge71B7gcKgr/Uv3Wcv369f79+1etfv0ITmDQoEEcHTFiRNBPyTmgkT/77LMw0DhHjhypbxYE/1F1ASO9YfTNChVvZXzmwzz88MMVpLSfj8bs2bNvu+02o0oChvRNmzbVveWxCliDBg3obBl1q08++eSTyu5iE2RLRVEprly5gh3/+OMP9rzyyit0huWv8sY5k3377bdz+gULFqgJrGDTLbfcsn37dn1DZUAmK1as0L2VATk0btyYoy1btqzgnGsbrjIBg+FxgkVVvGPHDvaMHTuWnAwn+3M3QbBQLQF74YUX2D558iTZkZGRs2bNOnPmDOzi4mKMNdi63QQefB4+fJhSasPQzp07yRMTExMbG5udnT1hwoSoqChOcPHixUmTJp0+fVoTsN27d+OgHFXbvXo4nNWmTZs4GYMBd/r06SUlJSxgly9fpjOB5Bw8eNAwLyozM1PdK9KEo64yAcNJYl9cOPm///57NZl2ySRgHFXts2fPTp06taioiD0gKytryZIlWIVQVBOwX3/9dd26dRwFBw4cQBkmJSVRFJcDD6536dKlhw4dUlMSycnJKAqjvIDhTLhCQUpKCq4Clzlt2jTtcIa5Y6dOndToTTfdRIa1tdBRtBK49dZbVY8KtaVWrVpxWzLMcx43bhwlQHFNmTIFJ0xRXC/S0PUuWrRIzeSbb75R6wJFjVbEUdqE9eLEiRPZCdAsFy5caJjn6VHA0D61MvHYADZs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>
+## 23. Pertanyaan Terbuka dan Keputusan yang Diambil
 
-[image2]: <data:image/png;base64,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>
+### 23.1 Keputusan yang sudah diambil (bisa dikoreksi)
+
+| Keputusan | Diambil oleh | Dasar |
+| :-- | :-- | :-- |
+| Dataset Glints `alflax77/glints-job-scraping` | pengguna | PRD v1 + jawaban pengguna |
+| Next.js + FastAPI Python di Vercel | pengguna | jawaban pengguna |
+| Target capaian "sangat tinggi" (BM25, ablasi, MAP/MRR/nDCG) | pengguna | jawaban pengguna |
+| Studi kasus diganti ke **level pemula lintas 10 bidang** | Claude (dapat dikoreksi) | profiling §4.2: lowongan TI hampir tidak ada |
+| Nama aplikasi "TemuKerja" | Claude | "temu kembali" + "kerja" |
+| Korpus 400 dokumen (10 × 40) | Claude | cukup untuk analisis dan beban anotasi masih wajar |
+| Relevansi bertingkat 0/1/2, biner ketat = 2 | Claude | agar nDCG bisa dihitung, tanpa melemahkan P@k |
+| Python murni tanpa NumPy | Claude | keterjelasan dan ukuran bundle |
+| Arah visual "Papan Lowongan Modern" | Claude | permintaan UI tidak monoton |
+| Label relevansi draf AI diperbolehkan dengan flag `verified` | Claude | agar pipeline bisa diuji; tetap wajib diverifikasi manusia |
+
+### 23.2 Perlu diisi atau dikonfirmasi kelompok
+
+1. Nama, NIM, dan kelas anggota (untuk `/tentang`, laporan, dan nama berkas pengumpulan).
+2. Konfirmasi judul ke dosen (keunikan antar kelompok).
+3. Tanggal batas pengumpulan dan presentasi.
+4. Repo GitHub publik atau privat, dan akun Vercel yang dipakai.
+5. Siapa saja dua anotator untuk 30% query.
+
+---
+
+## 24. Glosarium
+
+| Istilah | Arti |
+| :-- | :-- |
+| Korpus | kumpulan dokumen yang dicari (di sini ±400 lowongan) |
+| Indeks terbalik | peta dari istilah ke daftar dokumen yang memuatnya beserta frekuensinya |
+| Postings | daftar dokumen untuk satu istilah |
+| TF | *term frequency*, frekuensi istilah dalam dokumen |
+| DF / IDF | jumlah dokumen yang memuat istilah / kebalikan logaritmiknya (istilah langka berbobot tinggi) |
+| Cosine similarity | kosinus sudut antara vektor query dan dokumen (0–1) |
+| BM25 | model probabilistik dengan saturasi tf (k1) dan normalisasi panjang (b) |
+| Top-k | k dokumen teratas hasil pemeringkatan |
+| Tie-breaking | aturan memutus urutan dokumen yang skornya sama |
+| Qrels | *query relevance judgments*, penilaian relevansi per pasangan query–dokumen |
+| Pooling | menilai hanya dokumen yang muncul di hasil teratas beberapa sistem |
+| P@k / R@k | presisi / recall pada k hasil teratas |
+| AP / MAP | *average precision* per query / rata-ratanya atas semua query |
+| MRR | rata-rata kebalikan peringkat dokumen relevan pertama |
+| nDCG | ukuran kualitas peringkat dengan relevansi bertingkat |
+| Cohen's κ | ukuran kesepakatan dua anotator di luar kebetulan |
+| Ablasi | eksperimen mematikan satu komponen untuk mengukur pengaruhnya |
+| Cold start | keterlambatan saat fungsi serverless pertama kali dijalankan |
+
+---
+
+## 25. Referensi
+
+Sudah dibuka atau diverifikasi saat menyusun PRD:
+
+- [alflax77/glints-job-scraping — Hugging Face](https://huggingface.co/datasets/alflax77/glints-job-scraping): 75.748 baris, MIT, 12 kolom; berkas dan statistik kolom diverifikasi 30 Nov 2026.
+- Ketentuan Ujian Akhir Semester Sistem Temu Kembali Informasi, S1 Informatika, UPN "Veteran" Jakarta (PDF dari dosen).
+- Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to Information Retrieval*. Cambridge University Press. https://nlp.stanford.edu/IR-book/ — Boolean, TF-IDF, cosine, dan evaluasi.
+- Robertson, S., & Zaragoza, H. (2009). The Probabilistic Relevance Framework: BM25 and Beyond. *Foundations and Trends in Information Retrieval*, 3(4). — BM25.
+- Järvelin, K., & Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM TOIS*, 20(4). — nDCG.
+- Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement*, 20(1). — κ.
+- Adriani, M., Asian, J., Nazief, B., Tahaghoghi, S. M. M., & Williams, H. E. (2007). Stemming Indonesian: A confix-stripping approach. *ACM TALIP*, 6(4). — dasar Sastrawi.
+- [PySastrawi — PyPI](https://pypi.org/project/PySastrawi/) — stemmer dan stopword bahasa Indonesia (MIT).
+- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+
+Perlu dilengkapi di daftar pustaka laporan (dokumentasi resmi): Next.js, Vercel Python Runtime, FastAPI, Pydantic, Tailwind CSS, Motion, Recharts, TanStack Query, Radix UI, KaTeX, scikit-learn, rank_bm25, Hugging Face `datasets`.
