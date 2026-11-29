@@ -1,0 +1,102 @@
+{
+  "rows": 75748,
+  "unique_after_dedup": 40799,
+  "columns": [
+    "job_title",
+    "company_name",
+    "location",
+    "job_type",
+    "experience_level",
+    "education_req",
+    "salary_range",
+    "job_requirements",
+    "job_responsibilities",
+    "posted_date",
+    "source_platform",
+    "category_scraped"
+  ],
+  "empty": {
+    "job_title": 0,
+    "company_name": 0,
+    "location": 0,
+    "job_type": 0,
+    "experience_level": 0,
+    "education_req": 0,
+    "salary_range": 0,
+    "job_requirements": 0,
+    "job_responsibilities": 0,
+    "posted_date": 0,
+    "source_platform": 0,
+    "category_scraped": 0
+  },
+  "salary_none_string": 0,
+  "n_categories": 258,
+  "top_categories": {
+    "Customer Service": 1740,
+    "Administrative & HR": 1650,
+    "Housekeeping & Welfare": 1560,
+    "Operations & Customer Service": 1530,
+    "Administrative Staff": 1440,
+    "Administrative": 1410,
+    "Cleaner": 1370,
+    "Customer Service Representative": 1140,
+    "Business Development": 1113,
+    "Sales Operations": 1109,
+    "Accounting": 1106,
+    "Healthcare": 1050,
+    "Transportation": 990,
+    "Business Development & Sales": 990,
+    "Sales Representative": 990,
+    "Supply Chain, Logistics & Transportation": 990,
+    "Sales": 990,
+    "Host": 990,
+    "Film & Television Media": 990,
+    "Arts, Media, & Communications": 990
+  },
+  "experience_level": {
+    "1-3 years": 45053,
+    "0-1 years": 19149,
+    "3-5 years": 6439,
+    "0-50 years": 3616,
+    "5-10 years": 1351,
+    "10-50 years": 100,
+    "0-65 years": 40
+  },
+  "job_type": {
+    "FULL_TIME": 63536,
+    "CONTRACT": 6590,
+    "PART_TIME": 1972,
+    "PROJECT_BASED": 1839,
+    "INTERNSHIP": 1811
+  },
+  "education_req": {
+    "HIGH_SCHOOL": 42585,
+    "BACHELOR_DEGREE": 16477,
+    "DIPLOMA": 12478,
+    "SECONDARY_SCHOOL": 2278,
+    "PRIMARY_SCHOOL": 1267,
+    "PROFESSIONAL_EDUCATION": 509,
+    "MASTER_DEGREE": 149,
+    "DOCTORATE": 5
+  },
+  "posted_month": {
+    "2026-06": 42745,
+    "2026-05": 17058,
+    "2026-04": 4403,
+    "2026-03": 1965,
+    "2026-02": 1608,
+    "2026-01": 1215,
+    "2025-12": 896,
+    "2025-11": 708,
+    "2025-10": 605,
+    "2025-09": 601,
+    "2025-08": 533,
+    "2025-07": 459
+  },
+  "description_words": {
+    "median": 117.0,
+    "mean": 138.8,
+    "max": 1300
+  },
+  "replacement_char_rows": 2
+}

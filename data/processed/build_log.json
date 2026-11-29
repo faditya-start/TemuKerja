@@ -1,0 +1,50 @@
+{
+  "seed": 42,
+  "per_bidang_target": 40,
+  "min_description_words": 60,
+  "steps": {
+    "1_source_rows": 75748,
+    "2_after_clean": 59319,
+    "3_after_dedup": 31528,
+    "4_entry_level": 7605,
+    "5_mapped_to_bidang": 6990,
+    "6_corpus": 400
+  },
+  "available_per_bidang": {
+    "ADM": 521,
+    "SLS": 1202,
+    "MKT": 1284,
+    "FIN": 230,
+    "CSR": 1253,
+    "FNB": 680,
+    "LOG": 614,
+    "PRD": 481,
+    "KES": 352,
+    "EDU": 373
+  },
+  "corpus_per_bidang": {
+    "ADM": 40,
+    "SLS": 40,
+    "MKT": 40,
+    "FIN": 40,
+    "CSR": 40,
+    "FNB": 40,
+    "LOG": 40,
+    "PRD": 40,
+    "KES": 40,
+    "EDU": 40
+  },
+  "bidang_labels": {
+    "ADM": "Administrasi & SDM",
+    "SLS": "Sales & Business Development",
+    "MKT": "Marketing & Konten",
+    "FIN": "Akuntansi & Keuangan",
+    "CSR": "Layanan Pelanggan & Ritel",
+    "FNB": "Makanan & Minuman",
+    "LOG": "Logistik & Gudang",
+    "PRD": "Produksi & Teknik",
+    "KES": "Kesehatan & Kecantikan",
+    "EDU": "Pendidikan & Pelatihan"
+  },
+  "corpus_sha256": "20f146b6025c2def31a1341ba75e87356f3b3405b1f2d758149d062472794b77"
+}
