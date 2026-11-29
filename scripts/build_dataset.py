@@ -44,8 +44,20 @@ SOURCE_URL = f"https://huggingface.co/datasets/{REPO_ID}"
 PER_BIDANG = 40
 MIN_WORDS = 60
 CORPUS_FIELDS = [
-    "doc_id", "title", "company", "location", "job_type", "experience", "education",
-    "salary", "posted_at", "bidang", "category_raw", "skills", "description", "text",
+    "doc_id",
+    "title",
+    "company",
+    "location",
+    "job_type",
+    "experience",
+    "education",
+    "salary",
+    "posted_at",
+    "bidang",
+    "category_raw",
+    "skills",
+    "description",
+    "text",
 ]
 
 
@@ -90,25 +102,28 @@ def profile(rows: list[dict], n_unique: int) -> dict:
         "rows": len(rows),
         "unique_after_dedup": n_unique,
         "columns": list(rows[0].keys()) if rows else [],
-        "empty": {
-            col: sum(1 for r in rows if not (r.get(col) or "").strip())
-            for col in rows[0]
-        } if rows else {},
+        "empty": {col: sum(1 for r in rows if not (r.get(col) or "").strip()) for col in rows[0]}
+        if rows
+        else {},
         "salary_none_string": sum(1 for r in rows if (r.get("salary_range") or "") == "None"),
         "n_categories": len({r.get("category_scraped") for r in rows}),
         "top_categories": dist("category_scraped", 20),
         "experience_level": dist("experience_level"),
         "job_type": dist("job_type"),
         "education_req": dist("education_req"),
-        "posted_month": dict(sorted(Counter(
-            (r.get("posted_date") or "")[:7] for r in rows).items(), reverse=True)[:12]),
+        "posted_month": dict(
+            sorted(Counter((r.get("posted_date") or "")[:7] for r in rows).items(), reverse=True)[
+                :12
+            ]
+        ),
         "description_words": {
             "median": statistics.median(desc_words) if desc_words else 0,
             "mean": round(statistics.fmean(desc_words), 1) if desc_words else 0,
             "max": max(desc_words, default=0),
         },
         "replacement_char_rows": sum(
-            1 for r in rows if "�" in (r.get("job_responsibilities") or "")),
+            1 for r in rows if chr(0xFFFD) in (r.get("job_responsibilities") or "")
+        ),
     }
 
 
@@ -128,7 +143,8 @@ def main() -> None:
 
     # 3. bersihkan
     cleaned = [
-        r for r in rows
+        r
+        for r in rows
         if (r.get("job_title") or "").strip()
         and word_count(r.get("job_responsibilities")) >= MIN_WORDS
     ]
@@ -166,32 +182,47 @@ def main() -> None:
         w.writeheader()
         w.writerows(corpus)
 
-    write_json(RAW_DIR / "SOURCE.json", {
-        "dataset": REPO_ID,
-        "url": SOURCE_URL,
-        "file": FILENAME,
-        "license": "MIT (dataset card)",
-        "loaded_with": method,
-        "downloaded_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "sha256": sha256(raw_path),
-        "rows": len(rows),
-    })
+    source_path = RAW_DIR / "SOURCE.json"
+    raw_sha = sha256(raw_path)
+    previous = json.loads(source_path.read_text(encoding="utf-8")) if source_path.exists() else {}
+    if previous.get("sha256") != raw_sha:  # pertahankan catatan unduhan asli bila berkasnya sama
+        write_json(
+            source_path,
+            {
+                "dataset": REPO_ID,
+                "url": SOURCE_URL,
+                "file": FILENAME,
+                "license": "MIT (dataset card)",
+                "loaded_with": method,
+                "downloaded_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                "sha256": raw_sha,
+                "rows": len(rows),
+            },
+        )
     write_json(PROCESSED_DIR / "profile.json", profile(rows, n_unique=len(dedupe(rows))))
     per_bidang = Counter(d["bidang"] for d in corpus)
-    write_json(PROCESSED_DIR / "build_log.json", {
-        "seed": SEED,
-        "per_bidang_target": PER_BIDANG,
-        "min_description_words": MIN_WORDS,
-        "steps": log,
-        "available_per_bidang": {c: available.get(c, 0) for c in codes},
-        "corpus_per_bidang": {c: per_bidang.get(c, 0) for c in codes},
-        "bidang_labels": labels,
-        "corpus_sha256": sha256(corpus_path),
-    })
+    write_json(
+        PROCESSED_DIR / "build_log.json",
+        {
+            "seed": SEED,
+            "per_bidang_target": PER_BIDANG,
+            "min_description_words": MIN_WORDS,
+            "steps": log,
+            "available_per_bidang": {c: available.get(c, 0) for c in codes},
+            "corpus_per_bidang": {c: per_bidang.get(c, 0) for c in codes},
+            "bidang_labels": labels,
+            "corpus_sha256": sha256(corpus_path),
+        },
+    )
 
     print(json.dumps(log, indent=2))
     print("per bidang:", dict(per_bidang))
     print(f"-> {corpus_path.relative_to(corpus_path.parents[2])}")
+
+    # Contoh sebelum/sesudah preprocessing untuk laporan (E.1.5).
+    from export_samples import main as export_samples
+
+    export_samples()
 
 
 if __name__ == "__main__":
