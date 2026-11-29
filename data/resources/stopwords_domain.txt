@@ -1,0 +1,41 @@
+# Stopword khas teks lowongan (PRD §6.1.4). Kata yang muncul di hampir semua
+# lowongan dan tidak membedakan peran. Ditinjau ulang lewat analisis DF
+# (docs/preprocessing-decisions.md).
+lowongan
+loker
+dibutuhkan
+membutuhkan
+segera
+dicari
+mencari
+kualifikasi
+persyaratan
+syarat
+deskripsi
+pekerjaan
+tanggung
+jawab
+tanggungjawab
+job
+jobdesk
+jobdesc
+description
+requirements
+requirement
+responsibilities
+qualification
+qualifications
+pt
+cv
+tbk
+perusahaan
+kami
+kandidat
+pelamar
+lamaran
+apply
+kirim
+hub
+hubungi
+info
+kontak

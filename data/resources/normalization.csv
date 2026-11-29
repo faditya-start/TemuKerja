@@ -1,0 +1,50 @@
+kind,pattern,replacement,note
+phrase,\bpart[\s-]?time\b,parttime,campur bahasa
+phrase,\bparuh\s+waktu\b,parttime,campur bahasa
+phrase,\bfull[\s-]?time\b,fulltime,campur bahasa
+phrase,\bpenuh\s+waktu\b,fulltime,campur bahasa
+phrase,\bfresh[\s-]?grad(?:uate)?s?\b,freshgraduate,sinonim
+phrase,\blulusan\s+baru\b,freshgraduate,sinonim
+phrase,\btanpa\s+pengalaman\b,tanpapengalaman,sinyal penting bagi pemula
+phrase,\bno\s+experience\b,tanpapengalaman,sinyal penting bagi pemula
+phrase,\btidak\s+(?:harus\s+)?berpengalaman\b,tanpapengalaman,sinyal penting bagi pemula
+phrase,\bonline[\s-]?shop\b,onlineshop,sinonim
+phrase,\btoko\s+online\b,onlineshop,sinonim
+phrase,\bcontent\s+creator\b,contentcreator,frasa
+phrase,\bkreator\s+konten\b,contentcreator,frasa
+phrase,\bcustomer\s+service\b,customerservice,frasa
+phrase,\bsim\s+([abc])\b,sim\1,token pendek yang bermakna
+phrase,\bwork\s+from\s+home\b,wfh,sinonim
+phrase,\b(?:ms|microsoft)\s+office\b,msoffice,frasa
+phrase,\be-commerce\b,ecommerce,simbol
+phrase,\bfront[\s-]?office\b,frontoffice,frasa (front = stopword Inggris)
+phrase,\bback[\s-]?office\b,backoffice,frasa (back = stopword Inggris)
+phrase,\bsocial\s+media\b,sosmed,campur bahasa
+phrase,\bmedia\s+sosial\b,sosmed,campur bahasa
+phrase,\bdigital\s+marketing\b,digitalmarketing,frasa
+phrase,\bpemasaran\s+digital\b,digitalmarketing,campur bahasa
+word,cs,customerservice,singkatan
+word,olshop,onlineshop,singkatan
+word,remote,wfh,sinonim
+word,freshgrad,freshgraduate,singkatan
+word,intern,magang,campur bahasa
+word,internship,magang,campur bahasa
+word,staf,staff,ejaan
+word,administrasi,admin,sinonim
+word,administrative,admin,campur bahasa
+word,administration,admin,campur bahasa
+word,akunting,akuntansi,ejaan
+word,accounting,akuntansi,campur bahasa
+word,warehouse,gudang,campur bahasa
+word,cashier,kasir,campur bahasa
+word,courier,kurir,campur bahasa
+word,yg,yang,singkatan informal
+word,dgn,dengan,singkatan informal
+word,utk,untuk,singkatan informal
+word,tdk,tidak,singkatan informal
+word,thn,tahun,singkatan informal
+word,th,tahun,singkatan informal
+word,min,minimal,singkatan informal
+word,max,maksimal,singkatan informal
+word,maks,maksimal,singkatan informal
+word,pengalamn,pengalaman,salah ketik umum
