@@ -1,0 +1,10 @@
+# Pengecualian stemming Sastrawi (over-stemming yang merusak makna).
+# Format per baris:
+#   kata           -> tidak di-stem (dipertahankan apa adanya)
+#   kata stem      -> stem dipaksa menjadi `stem`
+# Dasar keputusan: analisis korpus, lihat docs/preprocessing-decisions.md.
+perawat
+keperawatan perawat
+perawatan rawat
+mengecek cek
+pengecekan cek
