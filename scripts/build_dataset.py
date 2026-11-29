@@ -113,7 +113,9 @@ def profile(rows: list[dict], n_unique: int) -> dict:
 
 
 def write_json(path: Path, data: dict) -> None:
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # newline="\n": hasil identik di Windows/Linux sehingga SHA-256 stabil setelah git checkout.
+    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def main() -> None:
@@ -160,7 +162,7 @@ def main() -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     corpus_path = PROCESSED_DIR / "corpus.csv"
     with corpus_path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=CORPUS_FIELDS)
+        w = csv.DictWriter(f, fieldnames=CORPUS_FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(corpus)
 
