@@ -1,0 +1,27 @@
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data mentah (diunduh ulang oleh scripts/build_dataset.py)
+data/raw/*.csv
+data/raw/*.parquet
+
+# Env & editor
+.env*
+!.env.example
+.vercel
+.DS_Store
+.idea/
+.vscode/
