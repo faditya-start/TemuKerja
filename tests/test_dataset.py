@@ -124,6 +124,18 @@ def test_to_corpus_assigns_stable_ids_and_text():
     assert first["salary"] == ""
     assert first["text"].startswith("Kasir\nInventory, Excel\n")
     assert set(first) >= {
-        "doc_id", "title", "company", "location", "job_type", "experience", "education",
-        "salary", "posted_at", "bidang", "category_raw", "skills", "description", "text",
+        "doc_id",
+        "title",
+        "company",
+        "location",
+        "job_type",
+        "experience",
+        "education",
+        "salary",
+        "posted_at",
+        "bidang",
+        "category_raw",
+        "skills",
+        "description",
+        "text",
     }
