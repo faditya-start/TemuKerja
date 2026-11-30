@@ -1105,7 +1105,7 @@ request pertama berikutnya bisa tertunda.
 
 **`.vercelignore`**: `data/raw/`, `data/eval/pool/`, `tests/`, `docs/`, `scripts/`, `.github/`, `*.ipynb`.
 
-**`next.config.ts`**: `rewrites()` yang mengarahkan `/api/:path*` ke `http://127.0.0.1:8000/api/:path*` **hanya** saat `process.env.NODE_ENV === "development"`, ditambah header keamanan.
+**`next.config.ts`**: `rewrites()` mengarahkan `/api/:path*` ke `http://127.0.0.1:8000/api/:path*` saat development. Untuk Render, `API_HOST` mengaktifkan rewrite ke hostname HTTPS API; pada Vercel, routing `/api/*` ditangani `vercel.json`. Header keamanan ditambahkan di konfigurasi Next.js.
 
 ### 15.2 Langkah deploy
 
@@ -1139,6 +1139,14 @@ npm install
 # 4. Jalankan keduanya sekaligus (concurrently: uvicorn :8000 + next dev :3000)
 npm run dev
 ```
+
+### 15.5 Alternatif Render
+
+`render.yaml` mendefinisikan layanan web `temukerja-api` (Python/FastAPI) dan
+`temukerja` (Node/Next.js), keduanya pada plan Free dan region Singapore. Blueprint
+mengisi `API_HOST` frontend dari hostname layanan API. Render menidurkan layanan gratis
+setelah 15 menit tanpa trafik; request awal setelah idle dapat menunggu sekitar satu
+menit. Batas 750 jam instance gratis per workspace dibagi oleh semua layanan.
 
 ---
 
