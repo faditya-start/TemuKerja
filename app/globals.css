@@ -1,26 +1,151 @@
 @import "tailwindcss";
 
+/* Mode gelap dikendalikan atribut data-theme di <html> (lihat app/layout.tsx). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Design tokens — "Papan Lowongan": dinding papan pengumuman yang dingin, kertas putih,
+ * tinta pulpen biru, stabilo kuning untuk kata yang cocok, stempel merah untuk peringkat #1.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --ink: #161a33;
+  --ink-muted: #565d74;
+  --line: #d9dee8;
+  --primary: #2f3bd8;
+  --primary-ink: #ffffff;
+  --marker: #ffe45c;
+  --marker-ink: #161a33;
+  --stamp: #e8452c;
+  --success: #12805c;
+  --danger: #c8322b;
+  --warning: #9a6a00;
+  --warning-bg: #fff4cc;
+
+  /* warna bidang (garis tepi kartu, chip, grafik) */
+  --b-ADM: #3d5afe;
+  --b-SLS: #e26a00;
+  --b-MKT: #d6336c;
+  --b-FIN: #0e8f63;
+  --b-CSR: #0b8fb0;
+  --b-FNB: #a8521c;
+  --b-LOG: #6d4aff;
+  --b-PRD: #5b6878;
+  --b-KES: #d43c52;
+  --b-EDU: #a98500;
+
+  --shadow-paper: 0 1px 0 var(--line), 0 10px 24px -14px rgb(22 26 51 / 0.22);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #10131f;
+  --surface: #181c2b;
+  --surface-2: #1f2436;
+  --ink: #e8eaf2;
+  --ink-muted: #a3a9be;
+  --line: #2c3246;
+  --primary: #8b94ff;
+  --primary-ink: #10131f;
+  --marker: #ffe45c;
+  --marker-ink: #161a33;
+  --stamp: #ff6a52;
+  --success: #46c79a;
+  --danger: #ff7a70;
+  --warning: #f1c453;
+  --warning-bg: #3a3214;
+  --b-ADM: #7d91ff;
+  --b-SLS: #ff9b45;
+  --b-MKT: #f06b9a;
+  --b-FIN: #3cc28f;
+  --b-CSR: #3fc0dd;
+  --b-FNB: #e08a50;
+  --b-LOG: #a08bff;
+  --b-PRD: #9aa7b8;
+  --b-KES: #f47286;
+  --b-EDU: #e0c03f;
+  --shadow-paper: 0 1px 0 var(--line), 0 12px 28px -16px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+  --color-stamp: var(--stamp);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
+  --shadow-paper: var(--shadow-paper);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Angka skor & rumus: lebar digit seragam agar kolom rata. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stabilo: kata yang cocok dengan istilah query (dari <mark> di snippet API). */
+mark,
+.stabilo {
+  color: var(--marker-ink);
+  background: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--marker) 0.3em,
+    var(--marker) calc(100% - 0.3em),
+    transparent calc(100% - 0.2em)
+  );
+  padding: 0 0.22em;
+  margin: 0 -0.18em;
+  border-radius: 0.25em 0.45em 0.3em 0.5em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--marker);
+  color: var(--marker-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
