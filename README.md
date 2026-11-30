@@ -94,7 +94,7 @@ Repository menyediakan `render.yaml` sebagai Blueprint dengan dua layanan web gr
 di region Singapore:
 
 - `temukerja-api`: FastAPI dan indeks pencarian;
-- `temukerja`: Next.js, dengan `/api/*` diteruskan ke API secara same-origin.
+- `temu-kerja`: Next.js, dengan `/api/*` diteruskan ke API secara same-origin.
 
 Langkah deploy:
 
@@ -102,12 +102,12 @@ Langkah deploy:
 2. Di Render, pilih **New → Blueprint** dan hubungkan repository.
 3. Tinjau Blueprint; pastikan kedua layanan menggunakan plan Free dan region Singapore.
 4. Deploy Blueprint dan tunggu kedua layanan berstatus **Live**.
-5. Buka URL frontend `temukerja` dan periksa `/api/health`; status harus `ok` dengan
+5. Buka URL frontend `temu-kerja` dan periksa `/api/health`; status harus `ok` dengan
    400 dokumen.
 
-Blueprint mengisi `API_HOST` frontend dari hostname publik layanan API. Jika membuat
-layanan satu per satu, isi `API_HOST` dengan hostname API saja (tanpa `https://`),
-kemudian deploy ulang frontend.
+Blueprint mengisi `API_HOST` frontend dari hostname publik (`RENDER_EXTERNAL_HOSTNAME`)
+layanan API. Jika membuat layanan satu per satu, isi `API_HOST` dengan hostname API saja
+(tanpa `https://`), kemudian deploy ulang frontend.
 
 Render Free menidurkan web service yang tidak menerima trafik selama 15 menit. Request
 pertama setelah tidur dapat membutuhkan sekitar satu menit untuk membangunkan layanan.

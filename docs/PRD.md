@@ -1099,7 +1099,7 @@ request pertama berikutnya bisa tertunda.
 - Aplikasi FastAPI mendaftarkan rute dengan prefiks `/api/...`, sehingga path asli tetap terbaca setelah rewrite. Hal ini diverifikasi di M6.
 - **Jangan** membuat `app/api/*` (Route Handlers Next.js), supaya tidak bentrok dengan fungsi Python di `api/`.
 
-**`requirements.txt`** (runtime saja, supaya bundle kecil): `fastapi`, `pydantic`, `PySastrawi`. Versi di-pin.
+**`requirements.txt`** (runtime saja, supaya bundle kecil): `fastapi`, `pydantic`, `PySastrawi`, dan `uvicorn` untuk server Render. Versi di-pin.
 
 **`.python-version`**: `3.12`.
 
@@ -1143,10 +1143,10 @@ npm run dev
 ### 15.5 Alternatif Render
 
 `render.yaml` mendefinisikan layanan web `temukerja-api` (Python/FastAPI) dan
-`temukerja` (Node/Next.js), keduanya pada plan Free dan region Singapore. Blueprint
-mengisi `API_HOST` frontend dari hostname layanan API. Render menidurkan layanan gratis
-setelah 15 menit tanpa trafik; request awal setelah idle dapat menunggu sekitar satu
-menit. Batas 750 jam instance gratis per workspace dibagi oleh semua layanan.
+`temu-kerja` (Node/Next.js), keduanya pada plan Free dan region Singapore. Blueprint
+mengisi `API_HOST` frontend dari `RENDER_EXTERNAL_HOSTNAME` layanan API. Render menidurkan
+layanan gratis setelah 15 menit tanpa trafik; request awal setelah idle dapat menunggu
+sekitar satu menit. Batas 750 jam instance gratis per workspace dibagi oleh semua layanan.
 
 ---
 

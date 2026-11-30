@@ -10,7 +10,7 @@ services:
     autoDeploy: true
 
   - type: web
-    name: temukerja
+    name: temu-kerja
     runtime: node
     plan: free
     region: singapore
@@ -25,4 +25,4 @@ services:
         fromService:
           name: temukerja-api
           type: web
-          property: host
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
