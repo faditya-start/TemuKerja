@@ -823,7 +823,9 @@ Konsepnya diambil dari **papan pengumuman lowongan** dan **poster loker** yang a
 2. **Warna dipakai sebagai informasi**: 10 bidang punya 10 warna aksen yang konsisten di chip, garis tepi kartu, dan grafik, sehingga warna selalu membawa makna, bukan dekorasi.
 3. **Gerak yang menjelaskan**: animasi dipakai untuk memperlihatkan proses (token tercoret saat jadi stopword, berubah bentuk saat di-stem, bar skor tumbuh sesuai nilai), bukan sekadar hiasan.
 4. **Ritme tipografi**: judul display yang besar dan berkarakter dipadukan dengan teks tubuh yang tenang dan angka monospace.
-5. **Tekstur halus**: latar kertas dengan noise tipis, kartu bergaya "kertas tempel" dengan rotasi mikro (±0,4°) **hanya** di Beranda. Halaman analisis tetap lurus dan rapi.
+5. **Kertas tempel**: kartu demo di Beranda bergaya "kertas tempel" dengan paku dan rotasi mikro (−0,6°). Halaman analisis tetap lurus dan rapi.
+
+> **Revisi saat implementasi (M5):** latar krem `#F7F3EA` pada draf awal diganti dinding papan yang dingin `#EEF1F6`, karena latar krem + aksen oranye adalah pola visual paling umum pada halaman generik sehingga tidak khas. Identitas visual dipusatkan pada satu elemen: **stabilo kuning** untuk kata yang cocok (meniru kebiasaan menandai iklan loker di koran), termasuk di hero Beranda yang menjadi demo langsung (lowongan teratas berubah saat pengguna mengetik).
 
 ### 12.2 Design tokens
 
@@ -831,15 +833,15 @@ Konsepnya diambil dari **papan pengumuman lowongan** dan **poster loker** yang a
 
 | Token | Terang | Gelap | Pemakaian |
 | :-- | :-- | :-- | :-- |
-| `--bg` | `#F7F3EA` (kertas) | `#12141A` | latar |
-| `--surface` | `#FFFDF8` | `#1B1E27` | kartu |
-| `--ink` | `#1C1B29` | `#ECE8DD` | teks utama |
-| `--ink-muted` | `#5B5868` | `#A29FAE` | teks sekunder |
-| `--line` | `#E4DDCD` | `#2C303B` | garis |
-| `--primary` | `#2F3BD8` (biru tinta) | `#7C86FF` | tombol utama, tautan, fokus |
-| `--accent` | `#FF6B3D` (oranye stempel) | `#FF8A63` | sorotan, badge "Top-1" |
-| `--mark` | `#FFE27A` | `#6B5A12` | highlight istilah cocok |
-| `--success` / `--danger` / `--warning` | `#1F9D6B` / `#D93B3B` / `#E8A317` | versi terang | label relevan / tidak / draf |
+| `--bg` | `#EEF1F6` (dinding papan, dingin) | `#10131F` | latar |
+| `--surface` | `#FFFFFF` (kertas) | `#181C2B` | kartu |
+| `--ink` | `#161A33` (tinta navy) | `#E8EAF2` | teks utama |
+| `--ink-muted` | `#565D74` | `#A3A9BE` | teks sekunder |
+| `--line` | `#D9DEE8` | `#2C3246` | garis |
+| `--primary` | `#2F3BD8` (biru tinta pulpen) | `#8B94FF` | tombol utama, tautan, fokus |
+| `--stamp` | `#E8452C` (merah stempel) | `#FF6A52` | **hanya** badge peringkat #1 dan paku tempel |
+| `--marker` | `#FFE45C` (stabilo) | `#FFE45C` (teks tetap gelap) | highlight istilah cocok; elemen paling khas |
+| `--success` / `--danger` / `--warning` | `#12805C` / `#C8322B` / `#9A6A00` | versi terang | label relevan / tidak / draf |
 
 **Warna bidang** (dipakai sebagai `--bidang-{kode}`, dengan kontras teks diuji ≥ 4,5:1): ADM `#3D5AFE`, SLS `#FF7A00`, MKT `#E5397A`, FIN `#0E9F6E`, CSR `#00A3C4`, FNB `#B9561B`, LOG `#6D4AFF`, PRD `#5E6B7A`, KES `#E0475B`, EDU `#C29B00`.
 
@@ -921,7 +923,7 @@ Konsepnya diambil dari **papan pengumuman lowongan** dan **poster loker** yang a
 ```
 
 - **Kartu hasil**: garis tepi kiri berwarna bidang, nomor peringkat besar (dengan badge oranye "stempel" untuk #1), judul, metadata, bar skor beranimasi, chip istilah cocok, potongan teks dengan `<mark>`, dan label relevansi bila ada. Mengklik kartu membuka panel "Kenapa?"; tombol "Detail" membuka `/lowongan/[id]`.
-- **Mode Boolean**: kolom query menampilkan pewarnaan sintaks (operator berwarna `--primary`, kurung `--accent`) dan bantuan sintaks yang bisa diklik. Kolom skor diganti label "tidak diperingkat". Kesalahan sintaks ditandai dengan garis bergelombang merah di posisi yang salah.
+- **Mode Boolean**: kolom query menampilkan pewarnaan sintaks (operator ditampilkan sebagai chip postfix berwarna `--primary`) dan bantuan sintaks yang bisa diklik. Kolom skor diganti label "tidak diperingkat". Kesalahan sintaks ditandai dengan garis bergelombang merah di posisi yang salah.
 - **Mode Penilaian** (US11): setiap kartu mendapat tombol ✓ Relevan / ✗ Tidak. Panel kanan menghitung P@5, P@10, AP, dan nDCG secara langsung lewat `/api/metrics`, dilengkapi rumus dan angka yang dimasukkan, misalnya "P@5 = 3/5 = 0,60". Penilaian disimpan di `sessionStorage` per query.
 - **Keadaan wajib**: skeleton loading (kartu bergaris berkedip); hasil kosong (ilustrasi + saran: "coba VSM untuk kecocokan sebagian", "hapus NOT"); kesalahan sintaks; API tidak aktif (banner dengan tombol coba lagi); cold start (pesan "Membangunkan server…" bila > 1,5 detik).
 - **URL**: `/cari?q=admin+gudang&m=vsm&k=10&bidang=ADM,LOG`.
