@@ -96,6 +96,9 @@ di region Singapore:
 - `temukerja-api`: FastAPI dan indeks pencarian;
 - `temu-kerja`: Next.js, dengan `/api/*` diteruskan ke API secara same-origin.
 
+Build frontend memasang devDependencies secara eksplisit karena loader Tailwind
+dibutuhkan saat `next build`, meskipun `NODE_ENV` disetel ke `production`.
+
 Langkah deploy:
 
 1. Push repository ke GitHub.
