@@ -1,0 +1,3364 @@
+{
+  "generated_at": "2026-11-30T09:06:39.201473+00:00",
+  "n_queries": 15,
+  "n_qrels": 469,
+  "is_draft": true,
+  "warning": "Qrels masih berisi label draf AI (verified = false). Angka di bawah hanya untuk uji pipeline dan tidak boleh masuk laporan final.",
+  "models": {
+    "boolean": {
+      "p5": 0.226667,
+      "p10": 0.166667,
+      "r10": 0.551111,
+      "map": 0.334788,
+      "mrr": 0.342857,
+      "ndcg10": 0.51306,
+      "set_precision": 0.267796,
+      "set_recall": 0.577778,
+      "set_f1": 0.346455
+    },
+    "boolean_rerank": {
+      "p5": 0.333333,
+      "p10": 0.18,
+      "r10": 0.577778,
+      "map": 0.481482,
+      "mrr": 0.533333,
+      "ndcg10": 0.589206
+    },
+    "vsm": {
+      "p5": 0.24,
+      "p10": 0.16,
+      "r10": 0.528889,
+      "map": 0.375485,
+      "mrr": 0.45,
+      "ndcg10": 0.810186
+    },
+    "bm25": {
+      "p5": 0.32,
+      "p10": 0.186667,
+      "r10": 0.6,
+      "map": 0.489894,
+      "mrr": 0.533333,
+      "ndcg10": 0.860266
+    }
+  },
+  "lenient_sensitivity": {
+    "vsm": {
+      "p5": 0.786667,
+      "p10": 0.72,
+      "r10": 0.658898,
+      "map": 0.760435,
+      "mrr": 0.955556,
+      "ndcg10": 0.810186
+    },
+    "bm25": {
+      "p5": 0.813333,
+      "p10": 0.693333,
+      "r10": 0.641828,
+      "map": 0.732479,
+      "mrr": 1.0,
+      "ndcg10": 0.860266
+    }
+  },
+  "per_query": [
+    {
+      "query_id": "Q01",
+      "query": "admin gudang",
+      "boolean_query": "admin AND gudang",
+      "notes": "ambiguitas admin lintas bidang",
+      "relevant_count": 0,
+      "metrics": {
+        "boolean": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.705905,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "total_matches": 8
+        },
+        "boolean_rerank": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.722295
+        },
+        "vsm": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 1.0
+        },
+        "bm25": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 1.0
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0005",
+            "title": "Admin logistik",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0007",
+            "title": "Admin Operational",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0162",
+            "title": "Administrasi Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0250",
+            "title": "KURIR JNT EXPRESS KEBAYORAN BARU",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0271",
+            "title": "Staf Warehouse",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0272",
+            "title": "Staff Gudang Suku Cadang Motor (AHASS) - Cab Negara",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0275",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0278",
+            "title": "Stock Controller / Stock Keeper",
+            "bidang": "LOG",
+            "grade": 0
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0275",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0273",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0268",
+            "title": "Staf Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0267",
+            "title": "Staf Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0276",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0241",
+            "title": "cheker gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0274",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0271",
+            "title": "Staf Warehouse",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0277",
+            "title": "Staff Loading Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0269",
+            "title": "Staf Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0275",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0271",
+            "title": "Staf Warehouse",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0273",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0276",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0241",
+            "title": "cheker gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0267",
+            "title": "Staf Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0274",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0272",
+            "title": "Staff Gudang Suku Cadang Motor (AHASS) - Cab Negara",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0268",
+            "title": "Staf Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0277",
+            "title": "Staff Loading Gudang",
+            "bidang": "LOG",
+            "grade": 1
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q02",
+      "query": "barista part time",
+      "boolean_query": "barista AND parttime",
+      "notes": "normalisasi campur bahasa",
+      "relevant_count": 0,
+      "metrics": {
+        "boolean": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "total_matches": 0
+        },
+        "boolean_rerank": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.0
+        },
+        "vsm": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.914857
+        },
+        "bm25": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.889954
+        }
+      },
+      "top10": {
+        "boolean": [],
+        "vsm": [
+          {
+            "doc_id": "JOB-0205",
+            "title": "Barista (Entry Level)",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0227",
+            "title": "Part Time Support & Waiters",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0212",
+            "title": "Barista",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0206",
+            "title": "Barista Wanita (Yogyakarta)",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0216",
+            "title": "CREW DAPUR",
+            "bidang": "FNB",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0209",
+            "title": "Barista",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0180",
+            "title": "Host Coordinator (Part Time)",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0204",
+            "title": "Barista & Cashier",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0211",
+            "title": "Barista",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0208",
+            "title": "Barista",
+            "bidang": "FNB",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0205",
+            "title": "Barista (Entry Level)",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0227",
+            "title": "Part Time Support & Waiters",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0216",
+            "title": "CREW DAPUR",
+            "bidang": "FNB",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0180",
+            "title": "Host Coordinator (Part Time)",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0209",
+            "title": "Barista",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0212",
+            "title": "Barista",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0206",
+            "title": "Barista Wanita (Yogyakarta)",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0211",
+            "title": "Barista",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0208",
+            "title": "Barista",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0204",
+            "title": "Barista & Cashier",
+            "bidang": "FNB",
+            "grade": 1
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q03",
+      "query": "staff akuntansi pajak",
+      "boolean_query": "akuntansi AND pajak",
+      "notes": "istilah spesifik keuangan",
+      "relevant_count": 5,
+      "metrics": {
+        "boolean": {
+          "p5": 0.0,
+          "p10": 0.3,
+          "r10": 0.6,
+          "ap": 0.293838,
+          "rr": 0.166667,
+          "ndcg10": 0.469376,
+          "precision": 0.4166666666666667,
+          "recall": 1.0,
+          "f1": 0.5882352941176471,
+          "total_matches": 12
+        },
+        "boolean_rerank": {
+          "p5": 0.8,
+          "p10": 0.5,
+          "r10": 1.0,
+          "ap": 0.966667,
+          "rr": 1.0,
+          "ndcg10": 0.936227
+        },
+        "vsm": {
+          "p5": 0.6,
+          "p10": 0.4,
+          "r10": 0.8,
+          "ap": 0.791209,
+          "rr": 1.0,
+          "ndcg10": 0.907246
+        },
+        "bm25": {
+          "p5": 0.8,
+          "p10": 0.5,
+          "r10": 1.0,
+          "ap": 0.966667,
+          "rr": 1.0,
+          "ndcg10": 0.936227
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0127",
+            "title": "accounting staff",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0129",
+            "title": "Admin Accounting Tax",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0133",
+            "title": "Admin Finance",
+            "bidang": "FIN",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0134",
+            "title": "ADMIN PAJAK",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0142",
+            "title": "Finance officer",
+            "bidang": "FIN",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0143",
+            "title": "Finance Staff",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0148",
+            "title": "Junior Konsultan",
+            "bidang": "FIN",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0150",
+            "title": "Junior Tax Consultant",
+            "bidang": "FIN",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0151",
+            "title": "Staff Accounting and Tax Bali",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0158",
+            "title": "Staff Pajak Pembelian",
+            "bidang": "FIN",
+            "grade": 2
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0151",
+            "title": "Staff Accounting and Tax Bali",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0160",
+            "title": "Staff Pajak",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0158",
+            "title": "Staff Pajak Pembelian",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0134",
+            "title": "ADMIN PAJAK",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0127",
+            "title": "accounting staff",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0129",
+            "title": "Admin Accounting Tax",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0159",
+            "title": "Staff Pajak",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0153",
+            "title": "Staff Accounting",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0128",
+            "title": "Accounting Staff",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0138",
+            "title": "Finance & Accounting Junior Staff",
+            "bidang": "FIN",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0151",
+            "title": "Staff Accounting and Tax Bali",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0160",
+            "title": "Staff Pajak",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0158",
+            "title": "Staff Pajak Pembelian",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0159",
+            "title": "Staff Pajak",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0127",
+            "title": "accounting staff",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0143",
+            "title": "Finance Staff",
+            "bidang": "FIN",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0129",
+            "title": "Admin Accounting Tax",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0150",
+            "title": "Junior Tax Consultant",
+            "bidang": "FIN",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0134",
+            "title": "ADMIN PAJAK",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0142",
+            "title": "Finance officer",
+            "bidang": "FIN",
+            "grade": 0
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q04",
+      "query": "kurir motor",
+      "boolean_query": "kurir AND motor",
+      "notes": "logistik dan istilah pendek",
+      "relevant_count": 4,
+      "metrics": {
+        "boolean": {
+          "p5": 0.4,
+          "p10": 0.4,
+          "r10": 1.0,
+          "ap": 0.430357,
+          "rr": 0.25,
+          "ndcg10": 0.688145,
+          "precision": 0.5714285714285714,
+          "recall": 1.0,
+          "f1": 0.7272727272727273,
+          "total_matches": 7
+        },
+        "boolean_rerank": {
+          "p5": 0.6,
+          "p10": 0.4,
+          "r10": 1.0,
+          "ap": 0.916667,
+          "rr": 1.0,
+          "ndcg10": 0.890915
+        },
+        "vsm": {
+          "p5": 0.4,
+          "p10": 0.4,
+          "r10": 1.0,
+          "ap": 0.642857,
+          "rr": 1.0,
+          "ndcg10": 0.908679
+        },
+        "bm25": {
+          "p5": 0.6,
+          "p10": 0.4,
+          "r10": 1.0,
+          "ap": 0.916667,
+          "rr": 1.0,
+          "ndcg10": 0.984593
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0250",
+            "title": "KURIR JNT EXPRESS KEBAYORAN BARU",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0251",
+            "title": "Kurir Jombang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0253",
+            "title": "Kurir Last-Mile",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0254",
+            "title": "Kurir Lazada - All area Cianjur",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0255",
+            "title": "Kurir LEX Cilacap",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0256",
+            "title": "Kurir Motor",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0257",
+            "title": "Kurir Motor",
+            "bidang": "LOG",
+            "grade": 2
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0257",
+            "title": "Kurir Motor",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0250",
+            "title": "KURIR JNT EXPRESS KEBAYORAN BARU",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0260",
+            "title": "Kurir",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0256",
+            "title": "Kurir Motor",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0253",
+            "title": "Kurir Last-Mile",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0255",
+            "title": "Kurir LEX Cilacap",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0254",
+            "title": "Kurir Lazada - All area Cianjur",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0252",
+            "title": "KURIR LAST-MILE SHOPEE EXPRESS (RIDER & DRIVER) JUWANGI BOYOLALI",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0258",
+            "title": "Kurir Pengantar Paket J&T Express Area Tanjung Karang Pusat",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0251",
+            "title": "Kurir Jombang",
+            "bidang": "LOG",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0257",
+            "title": "Kurir Motor",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0256",
+            "title": "Kurir Motor",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0255",
+            "title": "Kurir LEX Cilacap",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0250",
+            "title": "KURIR JNT EXPRESS KEBAYORAN BARU",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0253",
+            "title": "Kurir Last-Mile",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0254",
+            "title": "Kurir Lazada - All area Cianjur",
+            "bidang": "LOG",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0251",
+            "title": "Kurir Jombang",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0260",
+            "title": "Kurir",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0252",
+            "title": "KURIR LAST-MILE SHOPEE EXPRESS (RIDER & DRIVER) JUWANGI BOYOLALI",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0259",
+            "title": "KURIR SICEPAT AREA KEDOYA JAKARTA BARAT",
+            "bidang": "LOG",
+            "grade": 1
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q05",
+      "query": "customer service online shop",
+      "boolean_query": "customerservice AND onlineshop",
+      "notes": "normalisasi frasa",
+      "relevant_count": 1,
+      "metrics": {
+        "boolean": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r10": 1.0,
+          "ap": 0.333333,
+          "rr": 0.333333,
+          "ndcg10": 0.590222,
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "total_matches": 3
+        },
+        "boolean_rerank": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r10": 1.0,
+          "ap": 0.5,
+          "rr": 0.5,
+          "ndcg10": 0.639586
+        },
+        "vsm": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r10": 1.0,
+          "ap": 0.5,
+          "rr": 0.5,
+          "ndcg10": 0.789279
+        },
+        "bm25": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r10": 1.0,
+          "ap": 0.5,
+          "rr": 0.5,
+          "ndcg10": 0.740563
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0162",
+            "title": "Administrasi Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0175",
+            "title": "Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0199",
+            "title": "Staff Pickers Online Shop",
+            "bidang": "CSR",
+            "grade": 2
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0162",
+            "title": "Administrasi Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0199",
+            "title": "Staff Pickers Online Shop",
+            "bidang": "CSR",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0178",
+            "title": "E-Commerce Intern",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0273",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0001",
+            "title": "ADMIN ( Cabang )",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0175",
+            "title": "Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0176",
+            "title": "Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0174",
+            "title": "Customer Service Staff",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0179",
+            "title": "frontliner",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0161",
+            "title": "Admin Online - Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0162",
+            "title": "Administrasi Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0199",
+            "title": "Staff Pickers Online Shop",
+            "bidang": "CSR",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0178",
+            "title": "E-Commerce Intern",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0273",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0175",
+            "title": "Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0001",
+            "title": "ADMIN ( Cabang )",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0174",
+            "title": "Customer Service Staff",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0176",
+            "title": "Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0179",
+            "title": "frontliner",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0042",
+            "title": "Admin Sales / Marketing",
+            "bidang": "SLS",
+            "grade": 0
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q06",
+      "query": "content creator tiktok",
+      "boolean_query": "contentcreator AND tiktok",
+      "notes": "istilah Inggris dan merek",
+      "relevant_count": 4,
+      "metrics": {
+        "boolean": {
+          "p5": 0.8,
+          "p10": 0.4,
+          "r10": 1.0,
+          "ap": 0.95,
+          "rr": 1.0,
+          "ndcg10": 0.832171,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "total_matches": 6
+        },
+        "boolean_rerank": {
+          "p5": 0.8,
+          "p10": 0.4,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.846656
+        },
+        "vsm": {
+          "p5": 0.8,
+          "p10": 0.4,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.996441
+        },
+        "bm25": {
+          "p5": 0.8,
+          "p10": 0.4,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.987636
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0084",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0085",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0086",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0100",
+            "title": "Livestream Host & Operator Intern",
+            "bidang": "MKT",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0118",
+            "title": "Video Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0185",
+            "title": "Host Live Streaming",
+            "bidang": "CSR",
+            "grade": 0
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0084",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0086",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0118",
+            "title": "Video Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0085",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0119",
+            "title": "Video Content Creator",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0083",
+            "title": "Content Creator - Magang",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0090",
+            "title": "creator manager",
+            "bidang": "MKT",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0186",
+            "title": "Host Live TikTok",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0105",
+            "title": "Short Video Editor CapCut PC for TikTok/Reels",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0185",
+            "title": "Host Live Streaming",
+            "bidang": "CSR",
+            "grade": 0
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0084",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0086",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0085",
+            "title": "Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0118",
+            "title": "Video Content Creator",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0185",
+            "title": "Host Live Streaming",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0119",
+            "title": "Video Content Creator",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0083",
+            "title": "Content Creator - Magang",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0090",
+            "title": "creator manager",
+            "bidang": "MKT",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0105",
+            "title": "Short Video Editor CapCut PC for TikTok/Reels",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0186",
+            "title": "Host Live TikTok",
+            "bidang": "CSR",
+            "grade": 1
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q07",
+      "query": "sales lapangan",
+      "boolean_query": "sales AND lapangan",
+      "notes": "sales vs business development",
+      "relevant_count": 3,
+      "metrics": {
+        "boolean": {
+          "p5": 0.4,
+          "p10": 0.3,
+          "r10": 1.0,
+          "ap": 0.633333,
+          "rr": 1.0,
+          "ndcg10": 0.786465,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "total_matches": 12
+        },
+        "boolean_rerank": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r10": 1.0,
+          "ap": 0.7,
+          "rr": 1.0,
+          "ndcg10": 0.805018
+        },
+        "vsm": {
+          "p5": 0.2,
+          "p10": 0.2,
+          "r10": 0.666667,
+          "ap": 0.368687,
+          "rr": 0.5,
+          "ndcg10": 0.670194
+        },
+        "bm25": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r10": 1.0,
+          "ap": 0.7,
+          "rr": 1.0,
+          "ndcg10": 0.805018
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0044",
+            "title": "Area Sales Supervisor (Jombang)",
+            "bidang": "SLS",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0048",
+            "title": "Business Officer Ngawi",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0051",
+            "title": "Customer Acquisition",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0054",
+            "title": "Internship Marketing and Sales",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0056",
+            "title": "Petugas Lapangan",
+            "bidang": "SLS",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0063",
+            "title": "Sales Officer Retention - Kudus",
+            "bidang": "SLS",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0069",
+            "title": "Sales Provider Internet (Sukabumi)",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0095",
+            "title": "Funding Officer",
+            "bidang": "MKT",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0173",
+            "title": "Customer Retention - Pangkalan Bun (Kota Waringin Barat)",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0193",
+            "title": "Marketing/Pramuniaga (Penempatan Jambi)",
+            "bidang": "CSR",
+            "grade": 0
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0069",
+            "title": "Sales Provider Internet (Sukabumi)",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0056",
+            "title": "Petugas Lapangan",
+            "bidang": "SLS",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0070",
+            "title": "SALES STORE ASSISTANT",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0043",
+            "title": "After-Sales Consultant",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0065",
+            "title": "Sales Pipa PVC (UNTUK DI BALI)",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0063",
+            "title": "Sales Officer Retention - Kudus",
+            "bidang": "SLS",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0054",
+            "title": "Internship Marketing and Sales",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0165",
+            "title": "Cashier Store Staff",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0051",
+            "title": "Customer Acquisition",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0076",
+            "title": "Staff Penagihan Lapangan - Cab Manna",
+            "bidang": "SLS",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0056",
+            "title": "Petugas Lapangan",
+            "bidang": "SLS",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0069",
+            "title": "Sales Provider Internet (Sukabumi)",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0051",
+            "title": "Customer Acquisition",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0063",
+            "title": "Sales Officer Retention - Kudus",
+            "bidang": "SLS",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0044",
+            "title": "Area Sales Supervisor (Jombang)",
+            "bidang": "SLS",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0048",
+            "title": "Business Officer Ngawi",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0173",
+            "title": "Customer Retention - Pangkalan Bun (Kota Waringin Barat)",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0054",
+            "title": "Internship Marketing and Sales",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0193",
+            "title": "Marketing/Pramuniaga (Penempatan Jambi)",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0095",
+            "title": "Funding Officer",
+            "bidang": "MKT",
+            "grade": 0
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q08",
+      "query": "perawat klinik",
+      "boolean_query": "perawat AND klinik",
+      "notes": "bidang kesehatan",
+      "relevant_count": 2,
+      "metrics": {
+        "boolean": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.690903,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "total_matches": 3
+        },
+        "boolean_rerank": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r10": 1.0,
+          "ap": 0.583333,
+          "rr": 0.5,
+          "ndcg10": 0.562787
+        },
+        "vsm": {
+          "p5": 0.2,
+          "p10": 0.2,
+          "r10": 1.0,
+          "ap": 0.392857,
+          "rr": 0.5,
+          "ndcg10": 0.709944
+        },
+        "bm25": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r10": 1.0,
+          "ap": 0.583333,
+          "rr": 0.5,
+          "ndcg10": 0.792901
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0335",
+            "title": "Head Keperawatan & Facility Management",
+            "bidang": "KES",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0338",
+            "title": "PERAWAT (SOLO, SRAGEN, PATI, PROBOLINGGO, JEMBER)",
+            "bidang": "KES",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0344",
+            "title": "Perawat",
+            "bidang": "KES",
+            "grade": 1
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0344",
+            "title": "Perawat",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0335",
+            "title": "Head Keperawatan & Facility Management",
+            "bidang": "KES",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0325",
+            "title": "Asisten Apoteker",
+            "bidang": "KES",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0354",
+            "title": "Tenaga Teknis Kefarmasian",
+            "bidang": "KES",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0339",
+            "title": "Perawat dan Bidan",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0345",
+            "title": "Perawat",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0338",
+            "title": "PERAWAT (SOLO, SRAGEN, PATI, PROBOLINGGO, JEMBER)",
+            "bidang": "KES",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0340",
+            "title": "perawat gigi",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0343",
+            "title": "Perawat",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0324",
+            "title": "Asisten Apoteker Klinik",
+            "bidang": "KES",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0344",
+            "title": "Perawat",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0335",
+            "title": "Head Keperawatan & Facility Management",
+            "bidang": "KES",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0338",
+            "title": "PERAWAT (SOLO, SRAGEN, PATI, PROBOLINGGO, JEMBER)",
+            "bidang": "KES",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0343",
+            "title": "Perawat",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0340",
+            "title": "perawat gigi",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0339",
+            "title": "Perawat dan Bidan",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0345",
+            "title": "Perawat",
+            "bidang": "KES",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0341",
+            "title": "Perawatan Home Care",
+            "bidang": "KES",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0325",
+            "title": "Asisten Apoteker",
+            "bidang": "KES",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0324",
+            "title": "Asisten Apoteker Klinik",
+            "bidang": "KES",
+            "grade": 1
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q09",
+      "query": "guru bahasa inggris",
+      "boolean_query": "guru AND inggris",
+      "notes": "bidang pendidikan",
+      "relevant_count": 5,
+      "metrics": {
+        "boolean": {
+          "p5": 1.0,
+          "p10": 0.5,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.881338,
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1": 0.9090909090909091,
+          "total_matches": 6
+        },
+        "boolean_rerank": {
+          "p5": 1.0,
+          "p10": 0.5,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.881338
+        },
+        "vsm": {
+          "p5": 0.6,
+          "p10": 0.4,
+          "r10": 0.8,
+          "ap": 0.653333,
+          "rr": 1.0,
+          "ndcg10": 0.775608
+        },
+        "bm25": {
+          "p5": 0.6,
+          "p10": 0.5,
+          "r10": 1.0,
+          "ap": 0.87619,
+          "rr": 1.0,
+          "ndcg10": 0.904016
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0368",
+            "title": "Guru Bahasa Inggris",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0369",
+            "title": "Guru Bahasa Inggris",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0375",
+            "title": "Guru Les Menggambar",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0376",
+            "title": "Guru Les Privat Bahasa Inggris",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0378",
+            "title": "GURU PAUD-TK",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0381",
+            "title": "Guru Private PAUD Area Pamekasan",
+            "bidang": "EDU",
+            "grade": 1
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0368",
+            "title": "Guru Bahasa Inggris",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0365",
+            "title": "English Teacher",
+            "bidang": "EDU",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0376",
+            "title": "Guru Les Privat Bahasa Inggris",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0399",
+            "title": "Tutor Bahasa Inggris Fulltime",
+            "bidang": "EDU",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0375",
+            "title": "Guru Les Menggambar",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0378",
+            "title": "GURU PAUD-TK",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0379",
+            "title": "Guru PG-TK",
+            "bidang": "EDU",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0370",
+            "title": "Guru Bahasa Jepang",
+            "bidang": "EDU",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0385",
+            "title": "LOWONGAN PENGAJAR",
+            "bidang": "EDU",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0372",
+            "title": "Guru Coding Robotics - Tangerang",
+            "bidang": "EDU",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0368",
+            "title": "Guru Bahasa Inggris",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0376",
+            "title": "Guru Les Privat Bahasa Inggris",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0375",
+            "title": "Guru Les Menggambar",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0365",
+            "title": "English Teacher",
+            "bidang": "EDU",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0399",
+            "title": "Tutor Bahasa Inggris Fulltime",
+            "bidang": "EDU",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0378",
+            "title": "GURU PAUD-TK",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0369",
+            "title": "Guru Bahasa Inggris",
+            "bidang": "EDU",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0385",
+            "title": "LOWONGAN PENGAJAR",
+            "bidang": "EDU",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0370",
+            "title": "Guru Bahasa Jepang",
+            "bidang": "EDU",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0381",
+            "title": "Guru Private PAUD Area Pamekasan",
+            "bidang": "EDU",
+            "grade": 1
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q10",
+      "query": "operator produksi pabrik",
+      "boolean_query": "operator AND produksi",
+      "notes": "bidang produksi",
+      "relevant_count": 1,
+      "metrics": {
+        "boolean": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r10": 1.0,
+          "ap": 0.25,
+          "rr": 0.25,
+          "ndcg10": 0.562979,
+          "precision": 0.125,
+          "recall": 1.0,
+          "f1": 0.2222222222222222,
+          "total_matches": 8
+        },
+        "boolean_rerank": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.81067
+        },
+        "vsm": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.94088
+        },
+        "bm25": {
+          "p5": 0.2,
+          "p10": 0.1,
+          "r10": 1.0,
+          "ap": 1.0,
+          "rr": 1.0,
+          "ndcg10": 0.896705
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0263",
+            "title": "Operator Produksi / Packer (Harian)",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0264",
+            "title": "Pemagangan Forklift",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0283",
+            "title": "Daily Worker Quality Control (QC)",
+            "bidang": "PRD",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0301",
+            "title": "Operator Produksi (Coding & Pengemasan)",
+            "bidang": "PRD",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0302",
+            "title": "Operator Produksi Dyeing & Woven",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0303",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0304",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0305",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0301",
+            "title": "Operator Produksi (Coding & Pengemasan)",
+            "bidang": "PRD",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0302",
+            "title": "Operator Produksi Dyeing & Woven",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0304",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0305",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0225",
+            "title": "Kitchen Helper / Crew / Staff",
+            "bidang": "FNB",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0263",
+            "title": "Operator Produksi / Packer (Harian)",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0288",
+            "title": "Helper Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0316",
+            "title": "Supervisori produksi ikan",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0284",
+            "title": "Daily Worker – Helper Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0303",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0301",
+            "title": "Operator Produksi (Coding & Pengemasan)",
+            "bidang": "PRD",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0302",
+            "title": "Operator Produksi Dyeing & Woven",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0304",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0305",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0225",
+            "title": "Kitchen Helper / Crew / Staff",
+            "bidang": "FNB",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0303",
+            "title": "Operator Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0263",
+            "title": "Operator Produksi / Packer (Harian)",
+            "bidang": "LOG",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0300",
+            "title": "Operator Maintenance Umum",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0288",
+            "title": "Helper Produksi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0283",
+            "title": "Daily Worker Quality Control (QC)",
+            "bidang": "PRD",
+            "grade": 0
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q11",
+      "query": "magang marketing digital",
+      "boolean_query": "(magang OR intern) AND marketing",
+      "notes": "OR dan sinonim magang/intern",
+      "relevant_count": 3,
+      "metrics": {
+        "boolean": {
+          "p5": 0.0,
+          "p10": 0.2,
+          "r10": 0.666667,
+          "ap": 0.130952,
+          "rr": 0.142857,
+          "ndcg10": 0.500737,
+          "precision": 0.15384615384615385,
+          "recall": 0.6666666666666666,
+          "f1": 0.25,
+          "total_matches": 13
+        },
+        "boolean_rerank": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r10": 0.666667,
+          "ap": 0.555556,
+          "rr": 1.0,
+          "ndcg10": 0.856695
+        },
+        "vsm": {
+          "p5": 0.4,
+          "p10": 0.2,
+          "r10": 0.666667,
+          "ap": 0.283333,
+          "rr": 0.25,
+          "ndcg10": 0.634669
+        },
+        "bm25": {
+          "p5": 0.6,
+          "p10": 0.3,
+          "r10": 1.0,
+          "ap": 0.805556,
+          "rr": 1.0,
+          "ndcg10": 0.881235
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0017",
+            "title": "busineess development Intern",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0041",
+            "title": "Account Manager",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0047",
+            "title": "Business Development",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0054",
+            "title": "Internship Marketing and Sales",
+            "bidang": "SLS",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0082",
+            "title": "Brand Affiliate Internship",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0088",
+            "title": "Content Specialist Magang",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0089",
+            "title": "Creative Digital Marketing Intern",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0091",
+            "title": "Digital Creator Intern",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0098",
+            "title": "Junior KOL Specialist",
+            "bidang": "MKT",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0108",
+            "title": "Social Media Internship",
+            "bidang": "MKT",
+            "grade": 1
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0141",
+            "title": "Finance Intern",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0030",
+            "title": "Intern Admin HRD ( Unpaid )",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0092",
+            "title": "Digital Marketing",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0091",
+            "title": "Digital Creator Intern",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0089",
+            "title": "Creative Digital Marketing Intern",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0178",
+            "title": "E-Commerce Intern",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0035",
+            "title": "Recruitment Internship (Internship Program)",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0088",
+            "title": "Content Specialist Magang",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0043",
+            "title": "After-Sales Consultant",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0110",
+            "title": "Social Media Specialist",
+            "bidang": "MKT",
+            "grade": 0
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0091",
+            "title": "Digital Creator Intern",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0178",
+            "title": "E-Commerce Intern",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0096",
+            "title": "Host Live Streaming - Internship",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0089",
+            "title": "Creative Digital Marketing Intern",
+            "bidang": "MKT",
+            "grade": 2
+          },
+          {
+            "doc_id": "JOB-0092",
+            "title": "Digital Marketing",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0110",
+            "title": "Social Media Specialist",
+            "bidang": "MKT",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0141",
+            "title": "Finance Intern",
+            "bidang": "FIN",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0100",
+            "title": "Livestream Host & Operator Intern",
+            "bidang": "MKT",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0030",
+            "title": "Intern Admin HRD ( Unpaid )",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0043",
+            "title": "After-Sales Consultant",
+            "bidang": "SLS",
+            "grade": 0
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q12",
+      "query": "kasir minimarket",
+      "boolean_query": "kasir AND minimarket",
+      "notes": "bidang ritel",
+      "relevant_count": 0,
+      "metrics": {
+        "boolean": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "total_matches": 0
+        },
+        "boolean_rerank": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.0
+        },
+        "vsm": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 1.0
+        },
+        "bm25": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 1.0
+        }
+      },
+      "top10": {
+        "boolean": [],
+        "vsm": [
+          {
+            "doc_id": "JOB-0191",
+            "title": "Kasir",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0192",
+            "title": "Kasir",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0165",
+            "title": "Cashier Store Staff",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0204",
+            "title": "Barista & Cashier",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0190",
+            "title": "KASIR RENTAL PLAYSTATION",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0168",
+            "title": "Crew Outlet Area Surabaya",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0197",
+            "title": "resto crew",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0169",
+            "title": "Crew Outlet",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0236",
+            "title": "Waiter / Waitress",
+            "bidang": "FNB",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0206",
+            "title": "Barista Wanita (Yogyakarta)",
+            "bidang": "FNB",
+            "grade": 0
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0191",
+            "title": "Kasir",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0192",
+            "title": "Kasir",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0190",
+            "title": "KASIR RENTAL PLAYSTATION",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0165",
+            "title": "Cashier Store Staff",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0204",
+            "title": "Barista & Cashier",
+            "bidang": "FNB",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0168",
+            "title": "Crew Outlet Area Surabaya",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0197",
+            "title": "resto crew",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0169",
+            "title": "Crew Outlet",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0236",
+            "title": "Waiter / Waitress",
+            "bidang": "FNB",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0206",
+            "title": "Barista Wanita (Yogyakarta)",
+            "bidang": "FNB",
+            "grade": 0
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q13",
+      "query": "rekrutmen hr fresh graduate",
+      "boolean_query": "(rekrutmen OR recruitment) AND hr",
+      "notes": "campur bahasa dan level pemula",
+      "relevant_count": 0,
+      "metrics": {
+        "boolean": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.752614,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "total_matches": 9
+        },
+        "boolean_rerank": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.650856
+        },
+        "vsm": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.787477
+        },
+        "bm25": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.74887
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0013",
+            "title": "Asisten HR",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0014",
+            "title": "Asisten HR",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0025",
+            "title": "HR Administration Officer",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0026",
+            "title": "HRGA Internship",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0028",
+            "title": "Human Resource Admin",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0034",
+            "title": "Recruitment Executive (HR) - Internship",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0035",
+            "title": "Recruitment Internship (Internship Program)",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0139",
+            "title": "Finance Intern (AR Focused) - Glints Future Leaders Programme",
+            "bidang": "FIN",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0256",
+            "title": "Kurir Motor",
+            "bidang": "LOG",
+            "grade": 0
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0025",
+            "title": "HR Administration Officer",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0028",
+            "title": "Human Resource Admin",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0014",
+            "title": "Asisten HR",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0013",
+            "title": "Asisten HR",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0035",
+            "title": "Recruitment Internship (Internship Program)",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0024",
+            "title": "HR & Immigration Services Staff",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0045",
+            "title": "Business & Marketing Development",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0034",
+            "title": "Recruitment Executive (HR) - Internship",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0026",
+            "title": "HRGA Internship",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0029",
+            "title": "Human Resources Generalist",
+            "bidang": "ADM",
+            "grade": 0
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0014",
+            "title": "Asisten HR",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0028",
+            "title": "Human Resource Admin",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0035",
+            "title": "Recruitment Internship (Internship Program)",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0025",
+            "title": "HR Administration Officer",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0024",
+            "title": "HR & Immigration Services Staff",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0013",
+            "title": "Asisten HR",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0026",
+            "title": "HRGA Internship",
+            "bidang": "ADM",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0045",
+            "title": "Business & Marketing Development",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0034",
+            "title": "Recruitment Executive (HR) - Internship",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0036",
+            "title": "Recruitment Internship",
+            "bidang": "ADM",
+            "grade": 0
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q14",
+      "query": "admin online shop tanpa gudang",
+      "boolean_query": "admin AND onlineshop AND NOT gudang",
+      "notes": "operator NOT",
+      "relevant_count": 0,
+      "metrics": {
+        "boolean": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.235046,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "total_matches": 2
+        },
+        "boolean_rerank": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.235046
+        },
+        "vsm": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.117523
+        },
+        "bm25": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.336274
+        }
+      },
+      "top10": {
+        "boolean": [
+          {
+            "doc_id": "JOB-0001",
+            "title": "ADMIN ( Cabang )",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0175",
+            "title": "Customer Service",
+            "bidang": "CSR",
+            "grade": 0
+          }
+        ],
+        "vsm": [
+          {
+            "doc_id": "JOB-0273",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0275",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0162",
+            "title": "Administrasi Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0199",
+            "title": "Staff Pickers Online Shop",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0268",
+            "title": "Staf Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0267",
+            "title": "Staf Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0276",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0241",
+            "title": "cheker gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0274",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0271",
+            "title": "Staf Warehouse",
+            "bidang": "LOG",
+            "grade": 0
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0162",
+            "title": "Administrasi Customer Service",
+            "bidang": "CSR",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0199",
+            "title": "Staff Pickers Online Shop",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0273",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0001",
+            "title": "ADMIN ( Cabang )",
+            "bidang": "ADM",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0275",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0271",
+            "title": "Staf Warehouse",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0178",
+            "title": "E-Commerce Intern",
+            "bidang": "CSR",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0276",
+            "title": "Staff Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0241",
+            "title": "cheker gudang",
+            "bidang": "LOG",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0267",
+            "title": "Staf Gudang",
+            "bidang": "LOG",
+            "grade": 0
+          }
+        ]
+      }
+    },
+    {
+      "query_id": "Q15",
+      "query": "teknisi ac",
+      "boolean_query": "teknisi AND ac",
+      "notes": "token pendek ac",
+      "relevant_count": 0,
+      "metrics": {
+        "boolean": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "total_matches": 0
+        },
+        "boolean_rerank": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 0.0
+        },
+        "vsm": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 1.0
+        },
+        "bm25": {
+          "p5": 0.0,
+          "p10": 0.0,
+          "r10": 0.0,
+          "ap": 0.0,
+          "rr": 0.0,
+          "ndcg10": 1.0
+        }
+      },
+      "top10": {
+        "boolean": [],
+        "vsm": [
+          {
+            "doc_id": "JOB-0291",
+            "title": "Magang Teknisi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0293",
+            "title": "MEKANIK / TEKNISI KENDARAAN PANGKALAN BUN - KALIMANTAN",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0318",
+            "title": "Teknisi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0069",
+            "title": "Sales Provider Internet (Sukabumi)",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0320",
+            "title": "Worker Pest Control Semarang",
+            "bidang": "PRD",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0287",
+            "title": "Harian Lepas Fumigasi dan Pest Control Semarang",
+            "bidang": "PRD",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0299",
+            "title": "Operator IPAL",
+            "bidang": "PRD",
+            "grade": 0
+          }
+        ],
+        "bm25": [
+          {
+            "doc_id": "JOB-0291",
+            "title": "Magang Teknisi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0293",
+            "title": "MEKANIK / TEKNISI KENDARAAN PANGKALAN BUN - KALIMANTAN",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0318",
+            "title": "Teknisi",
+            "bidang": "PRD",
+            "grade": 1
+          },
+          {
+            "doc_id": "JOB-0069",
+            "title": "Sales Provider Internet (Sukabumi)",
+            "bidang": "SLS",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0320",
+            "title": "Worker Pest Control Semarang",
+            "bidang": "PRD",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0287",
+            "title": "Harian Lepas Fumigasi dan Pest Control Semarang",
+            "bidang": "PRD",
+            "grade": 0
+          },
+          {
+            "doc_id": "JOB-0299",
+            "title": "Operator IPAL",
+            "bidang": "PRD",
+            "grade": 0
+          }
+        ]
+      }
+    }
+  ],
+  "preprocessing_ablation": [
+    {
+      "code": "P-FULL",
+      "label": "Lengkap (baseline)",
+      "vocab_size": 5386,
+      "avgdl": 112.39,
+      "vsm": {
+        "p5": 0.24,
+        "p10": 0.16,
+        "r10": 0.528889,
+        "map": 0.375485,
+        "mrr": 0.45,
+        "ndcg10": 0.810186
+      },
+      "bm25": {
+        "p5": 0.32,
+        "p10": 0.186667,
+        "r10": 0.6,
+        "map": 0.489894,
+        "mrr": 0.533333,
+        "ndcg10": 0.860266
+      }
+    },
+    {
+      "code": "P-NOSTEM",
+      "label": "Tanpa stemming",
+      "vocab_size": 6159,
+      "avgdl": 112.39,
+      "vsm": {
+        "p5": 0.226667,
+        "p10": 0.153333,
+        "r10": 0.515556,
+        "map": 0.361445,
+        "mrr": 0.427778,
+        "ndcg10": 0.795326
+      },
+      "bm25": {
+        "p5": 0.32,
+        "p10": 0.186667,
+        "r10": 0.6,
+        "map": 0.481704,
+        "mrr": 0.533333,
+        "ndcg10": 0.857401
+      }
+    },
+    {
+      "code": "P-NOSTOP",
+      "label": "Tanpa stopword",
+      "vocab_size": 5734,
+      "avgdl": 168.47,
+      "vsm": {
+        "p5": 0.253333,
+        "p10": 0.166667,
+        "r10": 0.551111,
+        "map": 0.384834,
+        "mrr": 0.45,
+        "ndcg10": 0.81728
+      },
+      "bm25": {
+        "p5": 0.333333,
+        "p10": 0.186667,
+        "r10": 0.6,
+        "map": 0.512116,
+        "mrr": 0.533333,
+        "ndcg10": 0.867462
+      }
+    },
+    {
+      "code": "P-NONORM",
+      "label": "Tanpa normalisasi",
+      "vocab_size": 5394,
+      "avgdl": 113.66,
+      "vsm": {
+        "p5": 0.213333,
+        "p10": 0.16,
+        "r10": 0.52,
+        "map": 0.334191,
+        "mrr": 0.411111,
+        "ndcg10": 0.768465
+      },
+      "bm25": {
+        "p5": 0.293333,
+        "p10": 0.18,
+        "r10": 0.577778,
+        "map": 0.437968,
+        "mrr": 0.483333,
+        "ndcg10": 0.806223
+      }
+    },
+    {
+      "code": "P-MIN",
+      "label": "Minimal (bersih + token)",
+      "vocab_size": 6699,
+      "avgdl": 169.99,
+      "vsm": {
+        "p5": 0.226667,
+        "p10": 0.166667,
+        "r10": 0.542222,
+        "map": 0.330416,
+        "mrr": 0.396667,
+        "ndcg10": 0.762866
+      },
+      "bm25": {
+        "p5": 0.293333,
+        "p10": 0.18,
+        "r10": 0.577778,
+        "map": 0.427556,
+        "mrr": 0.45,
+        "ndcg10": 0.785373
+      }
+    }
+  ],
+  "weighting_ablation": [
+    {
+      "code": "W-RAW",
+      "label": "TF raw, IDF log10 (baseline)",
+      "p5": 0.24,
+      "p10": 0.16,
+      "r10": 0.528889,
+      "map": 0.375485,
+      "mrr": 0.45,
+      "ndcg10": 0.810186
+    },
+    {
+      "code": "W-LOG",
+      "label": "TF 1+log10(tf), IDF log10",
+      "p5": 0.32,
+      "p10": 0.173333,
+      "r10": 0.564444,
+      "map": 0.463913,
+      "mrr": 0.533333,
+      "ndcg10": 0.791159
+    },
+    {
+      "code": "W-BIN",
+      "label": "TF biner, IDF log10",
+      "p5": 0.293333,
+      "p10": 0.166667,
+      "r10": 0.551111,
+      "map": 0.489307,
+      "mrr": 0.566667,
+      "ndcg10": 0.666378
+    },
+    {
+      "code": "W-SMOOTH",
+      "label": "TF raw, IDF smooth",
+      "p5": 0.253333,
+      "p10": 0.16,
+      "r10": 0.528889,
+      "map": 0.374367,
+      "mrr": 0.45,
+      "ndcg10": 0.811486
+    }
+  ],
+  "bm25_grid": [
+    {
+      "k1": 0.9,
+      "b": 0.3,
+      "map": 0.501389,
+      "p10": 0.186667
+    },
+    {
+      "k1": 0.9,
+      "b": 0.5,
+      "map": 0.501389,
+      "p10": 0.186667
+    },
+    {
+      "k1": 0.9,
+      "b": 0.75,
+      "map": 0.511111,
+      "p10": 0.186667
+    },
+    {
+      "k1": 0.9,
+      "b": 0.9,
+      "map": 0.512593,
+      "p10": 0.186667
+    },
+    {
+      "k1": 1.2,
+      "b": 0.3,
+      "map": 0.497579,
+      "p10": 0.186667
+    },
+    {
+      "k1": 1.2,
+      "b": 0.5,
+      "map": 0.493135,
+      "p10": 0.186667
+    },
+    {
+      "k1": 1.2,
+      "b": 0.75,
+      "map": 0.501746,
+      "p10": 0.186667
+    },
+    {
+      "k1": 1.2,
+      "b": 0.9,
+      "map": 0.499894,
+      "p10": 0.186667
+    },
+    {
+      "k1": 1.5,
+      "b": 0.3,
+      "map": 0.487135,
+      "p10": 0.186667
+    },
+    {
+      "k1": 1.5,
+      "b": 0.5,
+      "map": 0.493135,
+      "p10": 0.186667
+    },
+    {
+      "k1": 1.5,
+      "b": 0.75,
+      "map": 0.489894,
+      "p10": 0.186667
+    },
+    {
+      "k1": 1.5,
+      "b": 0.9,
+      "map": 0.497228,
+      "p10": 0.186667
+    },
+    {
+      "k1": 2.0,
+      "b": 0.3,
+      "map": 0.482913,
+      "p10": 0.186667
+    },
+    {
+      "k1": 2.0,
+      "b": 0.5,
+      "map": 0.487802,
+      "p10": 0.186667
+    },
+    {
+      "k1": 2.0,
+      "b": 0.75,
+      "map": 0.489431,
+      "p10": 0.186667
+    },
+    {
+      "k1": 2.0,
+      "b": 0.9,
+      "map": 0.494259,
+      "p10": 0.186667
+    }
+  ]
+}

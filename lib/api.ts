@@ -1,11 +1,17 @@
 // Klien API. Di lokal /api/* diteruskan ke uvicorn; di Vercel ke Python Function.
 import type {
   ApiErrorBody,
+  CompareResponse,
   DocumentDetail,
+  DocumentsResponse,
+  ExplainBm25Response,
+  ExplainVsmResponse,
   Filters,
   Health,
   MetricsResponse,
   Method,
+  PreprocessOptionsInput,
+  PreprocessResponse,
   SearchResponse,
   Stats,
   TopK,
@@ -60,5 +66,30 @@ export const api = {
     request<MetricsResponse>("/api/metrics", {
       method: "POST",
       body: JSON.stringify({ ranked_doc_ids: ranked, judgments, k_values: kValues }),
+    }),
+  documents: (page = 1, size = 20, bidang?: string | null) => {
+    const p = new URLSearchParams({ page: String(page), size: String(size) });
+    if (bidang) p.set("bidang", bidang);
+    return request<DocumentsResponse>(`/api/documents?${p.toString()}`);
+  },
+  preprocess: (payload: ({ text: string } | { doc_id: string }) & Partial<PreprocessOptionsInput>) =>
+    request<PreprocessResponse>("/api/preprocess", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  compare: (query: string, k: TopK = 10, booleanQuery?: string) =>
+    request<CompareResponse>("/api/compare", {
+      method: "POST",
+      body: JSON.stringify({ query, k, boolean_query: booleanQuery || null }),
+    }),
+  explainVsm: (query: string, docIds: string[]) =>
+    request<ExplainVsmResponse>("/api/explain", {
+      method: "POST",
+      body: JSON.stringify({ query, doc_ids: docIds, model: "vsm" }),
+    }),
+  explainBm25: (query: string, docIds: string[], k1?: number, b?: number) =>
+    request<ExplainBm25Response>("/api/explain", {
+      method: "POST",
+      body: JSON.stringify({ query, doc_ids: docIds, model: "bm25", k1, b }),
     }),
 };

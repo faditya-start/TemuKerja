@@ -1,0 +1,16 @@
+query_id,query,boolean_query,notes
+Q01,admin gudang,admin AND gudang,ambiguitas admin lintas bidang
+Q02,barista part time,barista AND parttime,normalisasi campur bahasa
+Q03,staff akuntansi pajak,akuntansi AND pajak,istilah spesifik keuangan
+Q04,kurir motor,kurir AND motor,logistik dan istilah pendek
+Q05,customer service online shop,customerservice AND onlineshop,normalisasi frasa
+Q06,content creator tiktok,contentcreator AND tiktok,istilah Inggris dan merek
+Q07,sales lapangan,sales AND lapangan,sales vs business development
+Q08,perawat klinik,perawat AND klinik,bidang kesehatan
+Q09,guru bahasa inggris,guru AND inggris,bidang pendidikan
+Q10,operator produksi pabrik,operator AND produksi,bidang produksi
+Q11,magang marketing digital,(magang OR intern) AND marketing,OR dan sinonim magang/intern
+Q12,kasir minimarket,kasir AND minimarket,bidang ritel
+Q13,rekrutmen hr fresh graduate,(rekrutmen OR recruitment) AND hr,campur bahasa dan level pemula
+Q14,admin online shop tanpa gudang,admin AND onlineshop AND NOT gudang,operator NOT
+Q15,teknisi ac,teknisi AND ac,token pendek ac

@@ -1,0 +1,6 @@
+query_id,query,boolean_query,notes
+D01,kasir kafe,kasir AND kafe,cadangan demo F&B
+D02,desain grafis canva,desain AND canva,cadangan demo kreatif
+D03,helper gudang sma,helper AND gudang,cadangan demo logistik
+D04,telemarketing perbankan,telemarketing AND bank,cadangan demo sales
+D05,asisten apoteker,asisten AND apoteker,cadangan demo kesehatan

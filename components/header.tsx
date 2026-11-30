@@ -7,10 +7,14 @@ import { Suspense } from "react";
 import { api } from "@/lib/api";
 import { ThemeToggle } from "./theme-toggle";
 
-// Halaman analisis (Lab, Hitung, Bandingkan, Evaluasi, Dataset) ditambahkan di M6–M7.
 const NAV = [
   { href: "/", label: "Beranda" },
   { href: "/cari", label: "Cari" },
+  { href: "/bandingkan", label: "Bandingkan" },
+  { href: "/lab", label: "Lab" },
+  { href: "/hitung", label: "Hitung" },
+  { href: "/dataset", label: "Dataset" },
+  { href: "/tentang", label: "Tentang" },
 ];
 
 export function Header() {
@@ -52,7 +56,7 @@ function ActiveNav() {
 
 function NavLinks({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Navigasi utama" className="flex items-center gap-1 text-sm">
+    <nav aria-label="Navigasi utama" className="flex items-center gap-1 overflow-x-auto text-sm">
       {NAV.map((item) => {
         const active = pathname != null && (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
         return (
@@ -60,7 +64,7 @@ function NavLinks({ pathname }: { pathname: string | null }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 transition-colors ${
+            className={`shrink-0 rounded-md px-2.5 py-1.5 transition-colors sm:px-3 ${
               active ? "bg-surface font-semibold text-ink shadow-paper" : "text-ink-muted hover:text-ink"
             }`}
           >

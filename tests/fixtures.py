@@ -1,13 +1,6 @@
-"""Korpus mini PRD §7 — dipakai di laporan, unit test, dan tombol "Muat contoh" di UI."""
+"""Nilai acuan perhitungan manual PRD §7 (korpus mini ada di ir/fixtures.py)."""
 
-from ir.index import InvertedIndex
-
-MINI_DOCS: dict[str, list[str]] = {
-    "D1": ["admin", "gudang", "shift", "malam"],
-    "D2": ["staff", "admin", "kantor"],
-    "D3": ["kurir", "gudang"],
-}
-MINI_QUERY = ["admin", "gudang"]
+from ir.fixtures import MINI_DOCS, MINI_QUERY, mini_index  # noqa: F401
 
 # Nilai acuan dihitung tangan (PRD §7), presisi 6 desimal.
 IDF_COMMON = 0.176091  # log10(3/2)
@@ -18,7 +11,3 @@ DOC_NORM = {"D1": 0.719240, "D2": 0.697350, "D3": 0.508579}
 DOT = {"D1": 0.062016, "D2": 0.031008, "D3": 0.031008}
 BM25 = {"D1": 0.817398, "D3": 0.552945, "D2": 0.470004}
 BM25_IDF = 0.470004  # ln(1 + 1.5/2.5)
-
-
-def mini_index() -> InvertedIndex:
-    return InvertedIndex.build(MINI_DOCS)

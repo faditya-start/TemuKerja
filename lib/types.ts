@@ -123,7 +123,172 @@ export interface Stats {
     corpus_per_bidang: Record<string, number>;
   } | null;
   source: { dataset: string; url: string; license: string; sha256: string; rows: number } | null;
+  profile?: {
+    rows?: number;
+    unique_jobs?: number;
+    empty_salary?: number;
+    empty_responsibilities?: number;
+    experience_level?: Record<string, number>;
+    job_type?: Record<string, number>;
+    education_req?: Record<string, number>;
+  } | null;
+  samples?: {
+    doc_id: string;
+    bidang: string;
+    title: string;
+    raw_text: string;
+    cleaned: string;
+    normalized: string;
+    tokens_before_stopword: number;
+    removed_stopwords: string[];
+    stems: Record<string, string>;
+    terms: string[];
+  }[] | null;
   corpus_sha256: string;
+}
+
+export interface PreprocessOptionsInput {
+  clean: boolean;
+  casefold: boolean;
+  normalize: boolean;
+  stopword: boolean;
+  stem: boolean;
+}
+
+export interface PreprocessResponse {
+  doc_id: string | null;
+  original: string;
+  cleaned: string;
+  casefolded: string;
+  normalized: string;
+  tokens: string[];
+  normalization_hits: NormalizationHit[];
+  removed_stopwords: string[];
+  stems: Record<string, string>;
+  terms: string[];
+  options: PreprocessOptionsInput;
+  counts: {
+    chars_original: number;
+    chars_cleaned: number;
+    tokens: number;
+    unique_tokens: number;
+    removed_stopwords: number;
+    terms: number;
+    unique_terms: number;
+    stemmed: number;
+    normalization_hits: number;
+  };
+}
+
+export interface ExplainVsmTerm {
+  term: string;
+  df: number;
+  idf: number;
+  tf_q: number;
+  w_q: number;
+  in_query: boolean;
+}
+
+export interface ExplainVsmDoc {
+  doc_id: string;
+  title: string;
+  length: number;
+  tf: Record<string, number>;
+  weights: Record<string, number>;
+  products: Record<string, number>;
+  dot: number;
+  dot_formula: string;
+  norm_d: number;
+  norm_q: number;
+  cosine: number;
+  formula: string;
+  rank: number;
+  engine_score: number;
+  matches_engine: boolean;
+}
+
+export interface ExplainVsmResponse {
+  model: "vsm";
+  config: { tf: string; idf: string };
+  N: number;
+  query_terms: string[];
+  ignored_terms: string[];
+  norm_q: number;
+  terms: ExplainVsmTerm[];
+  docs: ExplainVsmDoc[];
+}
+
+export interface ExplainBm25Term {
+  term: string;
+  df: number;
+  idf: number;
+  qtf: number;
+}
+
+export interface ExplainBm25DocRow {
+  term: string;
+  tf: number;
+  qtf: number;
+  idf: number;
+  numerator: number;
+  denominator: number;
+  contribution: number;
+  formula: string;
+}
+
+export interface ExplainBm25Doc {
+  doc_id: string;
+  title: string;
+  length: number;
+  length_ratio: number;
+  length_norm: number;
+  terms: ExplainBm25DocRow[];
+  score: number;
+  formula: string;
+  rank: number;
+  engine_score: number;
+  matches_engine: boolean;
+}
+
+export interface ExplainBm25Response {
+  model: "bm25";
+  k1: number;
+  b: number;
+  N: number;
+  avgdl: number;
+  query_terms: string[];
+  ignored_terms: string[];
+  terms: ExplainBm25Term[];
+  docs: ExplainBm25Doc[];
+}
+
+export interface CompareMethodError {
+  error: ApiErrorBody;
+}
+
+export interface CompareResponse {
+  query: string;
+  k: number;
+  methods: {
+    boolean: SearchResponse | CompareMethodError;
+    vsm: SearchResponse | CompareMethodError;
+    bm25: SearchResponse | CompareMethodError;
+  };
+  overlap: {
+    all: string[];
+    vsm_bm25: string[];
+    boolean_vsm: string[];
+    boolean_bm25: string[];
+    only: Record<Method, string[]>;
+  };
+  kendall_tau_vsm_bm25: number | null;
+}
+
+export interface DocumentsResponse {
+  page: number;
+  size: number;
+  total: number;
+  items: DocSummary[];
 }
 
 export interface MetricsResponse {

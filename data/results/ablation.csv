@@ -1,0 +1,15 @@
+type,code,label,model,map,p10,ndcg10,vocab_size,avgdl
+preprocess,P-FULL,Lengkap (baseline),vsm,0.375485,0.16,0.810186,5386,112.39
+preprocess,P-FULL,Lengkap (baseline),bm25,0.489894,0.186667,0.860266,5386,112.39
+preprocess,P-NOSTEM,Tanpa stemming,vsm,0.361445,0.153333,0.795326,6159,112.39
+preprocess,P-NOSTEM,Tanpa stemming,bm25,0.481704,0.186667,0.857401,6159,112.39
+preprocess,P-NOSTOP,Tanpa stopword,vsm,0.384834,0.166667,0.81728,5734,168.47
+preprocess,P-NOSTOP,Tanpa stopword,bm25,0.512116,0.186667,0.867462,5734,168.47
+preprocess,P-NONORM,Tanpa normalisasi,vsm,0.334191,0.16,0.768465,5394,113.66
+preprocess,P-NONORM,Tanpa normalisasi,bm25,0.437968,0.18,0.806223,5394,113.66
+preprocess,P-MIN,Minimal (bersih + token),vsm,0.330416,0.166667,0.762866,6699,169.99
+preprocess,P-MIN,Minimal (bersih + token),bm25,0.427556,0.18,0.785373,6699,169.99
+weighting,W-RAW,"TF raw, IDF log10 (baseline)",vsm,0.375485,0.16,0.810186,,
+weighting,W-LOG,"TF 1+log10(tf), IDF log10",vsm,0.463913,0.173333,0.791159,,
+weighting,W-BIN,"TF biner, IDF log10",vsm,0.489307,0.166667,0.666378,,
+weighting,W-SMOOTH,"TF raw, IDF smooth",vsm,0.374367,0.16,0.811486,,

@@ -1,0 +1,61 @@
+query_id,query,model,p5,p10,r10,ap,rr,ndcg10
+Q01,admin gudang,boolean,0.0,0.0,0.0,0.0,0.0,0.705905
+Q01,admin gudang,boolean_rerank,0.0,0.0,0.0,0.0,0.0,0.722295
+Q01,admin gudang,vsm,0.0,0.0,0.0,0.0,0.0,1.0
+Q01,admin gudang,bm25,0.0,0.0,0.0,0.0,0.0,1.0
+Q02,barista part time,boolean,0.0,0.0,0.0,0.0,0.0,0.0
+Q02,barista part time,boolean_rerank,0.0,0.0,0.0,0.0,0.0,0.0
+Q02,barista part time,vsm,0.0,0.0,0.0,0.0,0.0,0.914857
+Q02,barista part time,bm25,0.0,0.0,0.0,0.0,0.0,0.889954
+Q03,staff akuntansi pajak,boolean,0.0,0.3,0.6,0.293838,0.166667,0.469376
+Q03,staff akuntansi pajak,boolean_rerank,0.8,0.5,1.0,0.966667,1.0,0.936227
+Q03,staff akuntansi pajak,vsm,0.6,0.4,0.8,0.791209,1.0,0.907246
+Q03,staff akuntansi pajak,bm25,0.8,0.5,1.0,0.966667,1.0,0.936227
+Q04,kurir motor,boolean,0.4,0.4,1.0,0.430357,0.25,0.688145
+Q04,kurir motor,boolean_rerank,0.6,0.4,1.0,0.916667,1.0,0.890915
+Q04,kurir motor,vsm,0.4,0.4,1.0,0.642857,1.0,0.908679
+Q04,kurir motor,bm25,0.6,0.4,1.0,0.916667,1.0,0.984593
+Q05,customer service online shop,boolean,0.2,0.1,1.0,0.333333,0.333333,0.590222
+Q05,customer service online shop,boolean_rerank,0.2,0.1,1.0,0.5,0.5,0.639586
+Q05,customer service online shop,vsm,0.2,0.1,1.0,0.5,0.5,0.789279
+Q05,customer service online shop,bm25,0.2,0.1,1.0,0.5,0.5,0.740563
+Q06,content creator tiktok,boolean,0.8,0.4,1.0,0.95,1.0,0.832171
+Q06,content creator tiktok,boolean_rerank,0.8,0.4,1.0,1.0,1.0,0.846656
+Q06,content creator tiktok,vsm,0.8,0.4,1.0,1.0,1.0,0.996441
+Q06,content creator tiktok,bm25,0.8,0.4,1.0,1.0,1.0,0.987636
+Q07,sales lapangan,boolean,0.4,0.3,1.0,0.633333,1.0,0.786465
+Q07,sales lapangan,boolean_rerank,0.6,0.3,1.0,0.7,1.0,0.805018
+Q07,sales lapangan,vsm,0.2,0.2,0.666667,0.368687,0.5,0.670194
+Q07,sales lapangan,bm25,0.6,0.3,1.0,0.7,1.0,0.805018
+Q08,perawat klinik,boolean,0.4,0.2,1.0,1.0,1.0,0.690903
+Q08,perawat klinik,boolean_rerank,0.4,0.2,1.0,0.583333,0.5,0.562787
+Q08,perawat klinik,vsm,0.2,0.2,1.0,0.392857,0.5,0.709944
+Q08,perawat klinik,bm25,0.4,0.2,1.0,0.583333,0.5,0.792901
+Q09,guru bahasa inggris,boolean,1.0,0.5,1.0,1.0,1.0,0.881338
+Q09,guru bahasa inggris,boolean_rerank,1.0,0.5,1.0,1.0,1.0,0.881338
+Q09,guru bahasa inggris,vsm,0.6,0.4,0.8,0.653333,1.0,0.775608
+Q09,guru bahasa inggris,bm25,0.6,0.5,1.0,0.87619,1.0,0.904016
+Q10,operator produksi pabrik,boolean,0.2,0.1,1.0,0.25,0.25,0.562979
+Q10,operator produksi pabrik,boolean_rerank,0.2,0.1,1.0,1.0,1.0,0.81067
+Q10,operator produksi pabrik,vsm,0.2,0.1,1.0,1.0,1.0,0.94088
+Q10,operator produksi pabrik,bm25,0.2,0.1,1.0,1.0,1.0,0.896705
+Q11,magang marketing digital,boolean,0.0,0.2,0.666667,0.130952,0.142857,0.500737
+Q11,magang marketing digital,boolean_rerank,0.4,0.2,0.666667,0.555556,1.0,0.856695
+Q11,magang marketing digital,vsm,0.4,0.2,0.666667,0.283333,0.25,0.634669
+Q11,magang marketing digital,bm25,0.6,0.3,1.0,0.805556,1.0,0.881235
+Q12,kasir minimarket,boolean,0.0,0.0,0.0,0.0,0.0,0.0
+Q12,kasir minimarket,boolean_rerank,0.0,0.0,0.0,0.0,0.0,0.0
+Q12,kasir minimarket,vsm,0.0,0.0,0.0,0.0,0.0,1.0
+Q12,kasir minimarket,bm25,0.0,0.0,0.0,0.0,0.0,1.0
+Q13,rekrutmen hr fresh graduate,boolean,0.0,0.0,0.0,0.0,0.0,0.752614
+Q13,rekrutmen hr fresh graduate,boolean_rerank,0.0,0.0,0.0,0.0,0.0,0.650856
+Q13,rekrutmen hr fresh graduate,vsm,0.0,0.0,0.0,0.0,0.0,0.787477
+Q13,rekrutmen hr fresh graduate,bm25,0.0,0.0,0.0,0.0,0.0,0.74887
+Q14,admin online shop tanpa gudang,boolean,0.0,0.0,0.0,0.0,0.0,0.235046
+Q14,admin online shop tanpa gudang,boolean_rerank,0.0,0.0,0.0,0.0,0.0,0.235046
+Q14,admin online shop tanpa gudang,vsm,0.0,0.0,0.0,0.0,0.0,0.117523
+Q14,admin online shop tanpa gudang,bm25,0.0,0.0,0.0,0.0,0.0,0.336274
+Q15,teknisi ac,boolean,0.0,0.0,0.0,0.0,0.0,0.0
+Q15,teknisi ac,boolean_rerank,0.0,0.0,0.0,0.0,0.0,0.0
+Q15,teknisi ac,vsm,0.0,0.0,0.0,0.0,0.0,1.0
+Q15,teknisi ac,bm25,0.0,0.0,0.0,0.0,0.0,1.0
