@@ -342,6 +342,26 @@ class SearchEngine:
         lengths = list(idx.doc_len.values())
         bins = Counter((n // 25) * 25 for n in lengths)
         top_df = sorted(idx.df.items(), key=lambda x: (-x[1], x[0]))[:20]
+        raw_samples = _read_json(PROCESSED_DIR / "samples_before_after.json")
+        samples = None
+        if isinstance(raw_samples, list):
+            samples = []
+            for sample in raw_samples:
+                analysis = sample["analysis"]
+                samples.append(
+                    {
+                        "doc_id": sample["doc_id"],
+                        "bidang": sample["bidang"],
+                        "title": sample["title"],
+                        "raw_text": analysis["original"],
+                        "cleaned": analysis["cleaned"],
+                        "normalized": analysis["normalized"],
+                        "tokens_before_stopword": len(analysis["tokens"]),
+                        "removed_stopwords": analysis["removed_stopwords"],
+                        "stems": analysis["stems"],
+                        "terms": analysis["terms"],
+                    }
+                )
         return {
             "n_docs": idx.N,
             "vocabulary_size": len(idx.postings),
@@ -361,7 +381,7 @@ class SearchEngine:
             "pipeline": _read_json(PROCESSED_DIR / "build_log.json"),
             "source": _read_json(RAW_DIR / "SOURCE.json"),
             "profile": _read_json(PROCESSED_DIR / "profile.json"),
-            "samples": _read_json(PROCESSED_DIR / "samples_before_after.json"),
+            "samples": samples,
             "corpus_sha256": self.corpus_sha256,
         }
 

@@ -37,6 +37,9 @@ def test_stats(client):
     assert s["source"]["sha256"].startswith("61ce5273")
     assert len(s["top_df_terms"]) == 20
     assert len(s["samples"]) == 5
+    sample = s["samples"][0]
+    assert sample["raw_text"] and sample["terms"]
+    assert "analysis" not in sample
 
 
 def test_documents_paginated_and_filtered(client):
