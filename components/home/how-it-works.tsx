@@ -32,7 +32,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section aria-labelledby="cara-kerja" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <section data-help-id="home-workflow" aria-labelledby="cara-kerja" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <h2 id="cara-kerja" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
         Dari kata yang kamu ketik sampai urutan hasil
       </h2>

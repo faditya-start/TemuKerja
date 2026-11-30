@@ -20,12 +20,12 @@ export function DetailView({ params }: { params: Promise<{ id: string }> }) {
   const doc = useQuery({ queryKey: ["doc", id], queryFn: () => api.document(id) });
 
   if (doc.isPending) {
-    return <div className="mx-auto max-w-6xl px-4 py-10 text-ink-muted sm:px-6">Memuat lowongan {id}…</div>;
+    return <div data-help-id="detail-overview" className="mx-auto max-w-6xl px-4 py-10 text-ink-muted sm:px-6">Memuat lowongan {id}…</div>;
   }
   if (doc.isError) {
     const notFound = doc.error instanceof ApiError && doc.error.status === 404;
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <div data-help-id="detail-overview" className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <ErrorState
           title={notFound ? "Lowongan tidak ditemukan" : "Gagal memuat lowongan"}
           message={notFound ? `Tidak ada lowongan dengan nomor ${id} di korpus.` : doc.error.message}
@@ -47,7 +47,7 @@ export function DetailView({ params }: { params: Promise<{ id: string }> }) {
       </Link>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <article className="relative rounded-2xl border border-line bg-surface p-6 shadow-paper sm:p-8">
+        <article data-help-id="detail-overview" className="relative rounded-2xl border border-line bg-surface p-6 shadow-paper sm:p-8">
           <span className="absolute inset-x-8 top-0 h-1 rounded-b-full" style={{ background: bidangColor(d.bidang) }} aria-hidden />
           <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-muted">
             <span className="font-medium" style={{ color: bidangColor(d.bidang) }}>
@@ -89,7 +89,7 @@ export function DetailView({ params }: { params: Promise<{ id: string }> }) {
             </div>
           )}
 
-          <div className="mt-6 border-t border-line pt-6">
+          <div data-help-id="detail-description" className="mt-6 border-t border-line pt-6">
             <h2 className="text-sm font-semibold">Deskripsi</h2>
             <p className="mt-2 max-w-[70ch] whitespace-pre-line leading-relaxed text-ink/90">{d.description}</p>
           </div>
@@ -99,7 +99,7 @@ export function DetailView({ params }: { params: Promise<{ id: string }> }) {
         </article>
 
         <aside aria-labelledby="istilah" className="flex flex-col gap-4">
-          <section className="rounded-2xl border border-line bg-surface p-5 shadow-paper">
+          <section data-help-id="detail-terms" className="rounded-2xl border border-line bg-surface p-5 shadow-paper">
             <h2 id="istilah" className="font-display text-base font-semibold">
               Istilah paling khas di lowongan ini
             </h2>

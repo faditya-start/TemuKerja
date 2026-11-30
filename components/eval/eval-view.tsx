@@ -97,7 +97,7 @@ export function EvalView() {
           )}
 
           {/* Kartu metrik utama per model */}
-          <section className="mt-6 grid gap-4 md:grid-cols-2">
+          <section data-help-id="eval-metrics" className="mt-6 grid gap-4 md:grid-cols-2">
             {MODEL_NAMES.map(({ key, label }) => {
               const m = data.models[key];
               return (
@@ -129,7 +129,7 @@ export function EvalView() {
           </section>
 
           {/* Grafik batang berkelompok P@10 per query */}
-          <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+          <section data-help-id="eval-query-chart" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-lg font-semibold">P@10 per Query (Q01–Q15)</h2>
@@ -170,7 +170,7 @@ export function EvalView() {
           </section>
 
           {/* Tabel Ablasi Preprocessing & Pembobotan */}
-          <section className="mt-6 grid gap-4 lg:grid-cols-2">
+          <section data-help-id="eval-ablation" className="mt-6 grid gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-line bg-surface p-5 shadow-paper">
               <h2 className="font-display text-base font-semibold">Ablasi Preprocessing (MAP)</h2>
               <p className="mt-0.5 text-xs text-ink-muted">
@@ -241,7 +241,7 @@ export function EvalView() {
           </section>
 
           {/* Heatmap Grid BM25 */}
-          <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+          <section data-help-id="eval-bm25-grid" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
             <h2 className="font-display text-base font-semibold">Heatmap Sensitivitas BM25 (MAP pada k1 × b)</h2>
             <p className="mt-0.5 text-xs text-ink-muted">
               Default aplikasi tetap k1 = 1,5 dan b = 0,75 untuk menghindari overfitting pada {data.n_queries} query uji.
@@ -291,7 +291,7 @@ export function EvalView() {
           </section>
 
           {/* Rincian per query (Accordion) */}
-          <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+          <section data-help-id="eval-details" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
             <h2 className="font-display text-lg font-semibold">Rincian Top-10 per Query</h2>
             <div className="mt-3 space-y-2">
               {data.per_query.map((pq) => {

@@ -128,7 +128,7 @@ export function LabView() {
       </div>
 
       {/* Input & contoh */}
-      <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <section data-help-id="lab-input" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="lab-input" className="text-sm font-semibold">
             {docId ? `Teks dari dokumen ${docId}` : "Teks masukan bebas"}
@@ -162,7 +162,7 @@ export function LabView() {
         />
 
         {/* Toggle per tahap */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div data-help-id="lab-toggles" className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-ink-muted">Saklar tahap:</span>
           {STAGE_EFFECTS.map((s) => {
             const on = opts[s.key];
@@ -205,7 +205,7 @@ export function LabView() {
 
       {/* Pipeline 6 tahap */}
       {data && (
-        <section aria-label="Tahapan preprocessing" className="mt-6">
+        <section data-help-id="lab-pipeline" aria-label="Tahapan preprocessing" className="mt-6">
           <div className="grid gap-3 lg:grid-cols-6">
             <StageCard
               step={1}
@@ -327,7 +327,7 @@ export function LabView() {
       )}
 
       {/* Pengaruh pada retrieval (E.2) */}
-      <section className="mt-8 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <section data-help-id="lab-effects" className="mt-8 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="flex items-center gap-2">
           <Sparkles size={16} className="text-primary" aria-hidden />
           <h2 className="font-display text-lg font-semibold">Pengaruh Setiap Tahap pada Retrieval</h2>

@@ -39,7 +39,7 @@ export function Hero() {
           400 lowongan untuk lulusan baru dan pencari magang dari 10 bidang. Setiap hasil menunjukkan kata yang cocok dan
           seberapa besar sumbangannya ke peringkat.
         </p>
-        <div className="mt-8">
+        <div className="mt-8" data-help-id="home-search">
           <SearchForm
             size="hero"
             initial={{ query: START, method: "vsm", k: 10 }}
@@ -49,7 +49,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div aria-live="polite" className="relative">
+      <div aria-live="polite" className="relative" data-help-id="home-preview">
         <p className="mb-3 text-sm text-ink-muted">
           Teratas untuk <span className="font-semibold text-ink">&ldquo;{q || "…"}&rdquo;</span> saat kamu mengetik
         </p>

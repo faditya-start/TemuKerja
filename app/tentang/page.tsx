@@ -44,7 +44,7 @@ export default function TentangPage() {
       </p>
 
       {/* Tim */}
-      <section className="mt-8 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <section data-help-id="about-team" className="mt-8 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="flex items-center gap-2">
           <Users size={17} className="text-primary" aria-hidden />
           <h2 className="font-display text-lg font-semibold">Pembagian Peran &amp; Modul</h2>
@@ -61,7 +61,7 @@ export default function TentangPage() {
       </section>
 
       {/* Metodologi */}
-      <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <section data-help-id="about-methods" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="flex items-center gap-2">
           <Cpu size={17} className="text-primary" aria-hidden />
           <h2 className="font-display text-lg font-semibold">Ringkasan Metodologi</h2>
@@ -89,7 +89,7 @@ export default function TentangPage() {
       </section>
 
       {/* Pengungkapan AI & Library */}
-      <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <section data-help-id="about-ai" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="flex items-center gap-2">
           <Bot size={17} className="text-primary" aria-hidden />
           <h2 className="font-display text-lg font-semibold">Pengungkapan Penggunaan AI &amp; Library</h2>
@@ -108,7 +108,7 @@ export default function TentangPage() {
       </section>
 
       {/* Referensi */}
-      <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <section data-help-id="about-references" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="flex items-center gap-2">
           <BookOpen size={17} className="text-primary" aria-hidden />
           <h2 className="font-display text-lg font-semibold">Referensi</h2>

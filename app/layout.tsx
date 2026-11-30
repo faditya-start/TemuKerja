@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { HelpTour } from "@/components/help/help-tour";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -61,6 +63,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Providers>
           <Header />
+          <Suspense fallback={null}>
+            <HelpTour />
+          </Suspense>
           <main id="konten" className="flex-1">
             {children}
           </main>

@@ -47,13 +47,13 @@ export function DatasetView() {
       </div>
 
       {statsQ.isPending && (
-        <div className="mt-6">
+        <div data-help-id="dataset-kpis" className="mt-6">
           <ResultSkeleton count={3} />
         </div>
       )}
 
       {statsQ.isError && (
-        <div className="mt-6">
+        <div data-help-id="dataset-kpis" className="mt-6">
           <ErrorState title="Gagal memuat statistik dataset" message={statsQ.error.message} onRetry={() => statsQ.refetch()} />
         </div>
       )}
@@ -61,7 +61,7 @@ export function DatasetView() {
       {stats && (
         <>
           {/* Ringkasan bento */}
-          <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section data-help-id="dataset-kpis" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <KpiCard label="Dokumen terindeks (N)" value={int(stats.n_docs)} sub="10 bidang × 40 dokumen" />
             <KpiCard label="Ukuran kosakata" value={int(stats.vocabulary_size)} sub={`${int(stats.total_postings)} postings`} />
             <KpiCard label="Rata-rata panjang (avgdl)" value={num(stats.avgdl, 1)} sub={`min ${stats.min_len} · maks ${stats.max_len} token`} />
@@ -91,7 +91,7 @@ export function DatasetView() {
           {/* Diagram corong + sebaran bidang */}
           <section className="mt-6 grid gap-4 lg:grid-cols-2">
             {stats.pipeline && (
-              <div className="rounded-xl border border-line bg-surface p-5 shadow-paper">
+              <div data-help-id="dataset-pipeline" className="rounded-xl border border-line bg-surface p-5 shadow-paper">
                 <h2 className="font-display text-base font-semibold">
                   Corong Pembentukan Korpus (seed = {stats.pipeline.seed})
                 </h2>
@@ -201,7 +201,7 @@ export function DatasetView() {
 
           {/* Contoh sebelum vs sesudah preprocessing */}
           {stats.samples && stats.samples.length > 0 && (
-            <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+            <section data-help-id="dataset-samples" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
               <h2 className="font-display text-lg font-semibold">Contoh Dokumen Sebelum &amp; Sesudah Preprocessing</h2>
               <p className="mt-1 text-xs text-ink-muted">
                 Cuplikan nyata dari korpus untuk memperlihatkan efek pembersihan, normalisasi, stopword, dan stemming.
@@ -242,7 +242,7 @@ export function DatasetView() {
       )}
 
       {/* Penjelajah dokumen */}
-      <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <section data-help-id="dataset-explorer" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold">Penjelajah Dokumen Korpus</h2>

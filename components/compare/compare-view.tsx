@@ -66,7 +66,7 @@ export function CompareView() {
       </div>
 
       {/* Form pencarian */}
-      <form onSubmit={onSubmit} className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <form data-help-id="compare-query" onSubmit={onSubmit} className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden />
@@ -155,7 +155,7 @@ export function CompareView() {
         <>
           {/* Ringkasan Venn & Kendall tau */}
           <section className="mt-6 grid gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-line bg-surface p-5 shadow-paper md:col-span-2">
+            <div data-help-id="compare-overlap" className="rounded-xl border border-line bg-surface p-5 shadow-paper md:col-span-2">
               <h2 className="font-display text-base font-semibold">Irisan Hasil Top-{data.k}</h2>
               <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row">
                 <VennSvg data={data} />
@@ -182,7 +182,7 @@ export function CompareView() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-xl border border-line bg-surface p-5 shadow-paper">
+            <div data-help-id="compare-correlation" className="flex flex-col justify-between rounded-xl border border-line bg-surface p-5 shadow-paper">
               <div>
                 <h2 className="font-display text-base font-semibold">Korelasi Peringkat</h2>
                 <p className="mt-1 text-xs text-ink-muted">
@@ -215,7 +215,7 @@ export function CompareView() {
           </div>
 
           {/* Tiga kolom berdampingan */}
-          <section className="mt-4 grid gap-4 md:grid-cols-3">
+          <section data-help-id="compare-results" className="mt-4 grid gap-4 md:grid-cols-3">
             {(["boolean", "vsm", "bm25"] as Method[]).map((m) => {
               const res = data.methods[m];
               const hiddenOnMobile = mobileTab !== m ? "hidden md:block" : "block";

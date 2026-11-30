@@ -147,7 +147,7 @@ export function CalcView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div data-help-id="calc-mode" className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={loadMiniExample}
@@ -174,7 +174,7 @@ export function CalcView() {
       </div>
 
       {/* Kontrol query & dokumen */}
-      <section className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
+      <section data-help-id="calc-controls" className="mt-6 rounded-xl border border-line bg-surface p-5 shadow-paper">
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="calc-query" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
@@ -258,7 +258,7 @@ export function CalcView() {
 
         {/* Tab model + aksi ekspor */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <div className="flex items-center gap-2">
+          <div data-help-id="calc-model-tabs" className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setTab("vsm")}
@@ -269,6 +269,7 @@ export function CalcView() {
               VSM (TF-IDF + Cosine)
             </button>
             <button
+              data-help-id="calc-bm25-tab"
               type="button"
               onClick={() => setTab("bm25")}
               className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${
@@ -343,7 +344,7 @@ export function CalcView() {
           )}
 
           {/* Tabel 1 & 2: DF, IDF, TF, Bobot */}
-          <section className="rounded-xl border border-line bg-surface p-5 shadow-paper">
+          <section data-help-id="calc-explanation" className="rounded-xl border border-line bg-surface p-5 shadow-paper">
             <h2 className="font-display text-lg font-semibold">
               1. DF, IDF, dan Matriks Bobot TF-IDF (N = {vsmData.N})
             </h2>
@@ -458,7 +459,7 @@ export function CalcView() {
       {tab === "bm25" && bm25Data && (
         <div className="mt-6 space-y-6">
           {/* Slider k1 & b */}
-          <section className="rounded-xl border border-line bg-surface p-5 shadow-paper">
+          <section data-help-id="calc-bm25-parameters" className="rounded-xl border border-line bg-surface p-5 shadow-paper">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-base font-semibold">Parameter BM25</h2>

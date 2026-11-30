@@ -109,15 +109,17 @@ export function SearchView() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <h1 className="sr-only">Cari lowongan</h1>
-      <SearchForm
-        key={`${query}|${method}|${k}`}
-        initial={{ query, method, k }}
-        onSubmit={(v) => navigate(v)}
-        errorPosition={syntaxError?.position ?? null}
-      />
+      <div data-help-id="search-form">
+        <SearchForm
+          key={`${query}|${method}|${k}`}
+          initial={{ query, method, k }}
+          onSubmit={(v) => navigate(v)}
+          errorPosition={syntaxError?.position ?? null}
+        />
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[13rem_minmax(0,1fr)_20rem]">
-        <aside aria-label="Filter hasil" className="lg:col-span-2 xl:col-span-1">
+        <aside data-help-id="search-filters" aria-label="Filter hasil" className="lg:col-span-2 xl:col-span-1">
           <details className="group xl:hidden" open={filterCount > 0}>
             <summary className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
               <SlidersHorizontal size={15} aria-hidden /> Filter{filterCount > 0 ? ` (${filterCount})` : ""}
@@ -131,7 +133,7 @@ export function SearchView() {
           </div>
         </aside>
 
-        <section aria-label="Hasil pencarian" className="min-w-0">
+        <section data-help-id="search-results" aria-label="Hasil pencarian" className="min-w-0">
           {!query ? (
             <EmptyState title="Ketik kata kunci untuk mulai mencari">
               Misalnya posisi dan lokasi: &ldquo;admin gudang bekasi&rdquo; atau &ldquo;barista part time&rdquo;. Tekan
@@ -186,9 +188,10 @@ export function SearchView() {
           ) : null}
         </section>
 
-        <aside aria-label="Penjelasan dan penilaian" className="flex flex-col gap-4">
+        <aside data-help-id="search-explain" aria-label="Penjelasan dan penilaian" className="flex flex-col gap-4">
           <div className="sticky top-20 flex flex-col gap-4">
             <button
+              data-help-id="search-judge"
               type="button"
               onClick={() => setJudging((j) => !j)}
               aria-pressed={judging}

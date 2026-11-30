@@ -25,7 +25,7 @@ export function BidangStrip() {
   const stats = useQuery({ queryKey: ["stats"], queryFn: api.stats });
   const s = stats.data;
   return (
-    <section aria-labelledby="bidang" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <section data-help-id="home-fields" aria-labelledby="bidang" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id="bidang" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
           Sepuluh bidang, masing-masing 40 lowongan
