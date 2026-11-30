@@ -1,0 +1,10 @@
+data/raw/
+data/eval/pool/
+tests/
+docs/
+scripts/
+.github/
+.venv/
+node_modules/
+.next/
+*.ipynb

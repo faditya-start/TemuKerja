@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["sin1"],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 10,
+      "includeFiles": "{ir/**,data/index/**,data/results/**,data/resources/**,data/eval/queries.csv,data/eval/qrels.csv,data/processed/corpus.csv,data/processed/profile.json,data/processed/build_log.json,data/processed/samples_before_after.json}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}

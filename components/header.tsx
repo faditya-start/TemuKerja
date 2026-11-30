@@ -13,6 +13,7 @@ const NAV = [
   { href: "/bandingkan", label: "Bandingkan" },
   { href: "/lab", label: "Lab" },
   { href: "/hitung", label: "Hitung" },
+  { href: "/evaluasi", label: "Evaluasi" },
   { href: "/dataset", label: "Dataset" },
   { href: "/tentang", label: "Tentang" },
 ];

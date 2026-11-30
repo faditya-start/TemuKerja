@@ -4,6 +4,7 @@ import type {
   CompareResponse,
   DocumentDetail,
   DocumentsResponse,
+  EvaluationResponse,
   ExplainBm25Response,
   ExplainVsmResponse,
   Filters,
@@ -92,4 +93,5 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ query, doc_ids: docIds, model: "bm25", k1, b }),
     }),
+  evaluation: () => request<EvaluationResponse>("/api/evaluation"),
 };

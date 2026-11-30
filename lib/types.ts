@@ -291,6 +291,75 @@ export interface DocumentsResponse {
   items: DocSummary[];
 }
 
+export interface EvalModelMetrics {
+  p5: number;
+  p10: number;
+  r10: number;
+  map: number;
+  mrr: number;
+  ndcg10: number;
+  set_precision?: number;
+  set_recall?: number;
+  set_f1?: number;
+}
+
+export interface EvalPerQueryMetrics {
+  p5: number;
+  p10: number;
+  r10: number;
+  ap: number;
+  rr: number;
+  ndcg10: number;
+}
+
+export interface EvalPerQueryItem {
+  query_id: string;
+  query: string;
+  boolean_query: string;
+  notes: string;
+  relevant_count: number;
+  metrics: {
+    boolean: EvalPerQueryMetrics & { total_matches: number };
+    boolean_rerank: EvalPerQueryMetrics;
+    vsm: EvalPerQueryMetrics;
+    bm25: EvalPerQueryMetrics;
+  };
+  top10: Record<
+    "boolean" | "vsm" | "bm25",
+    { doc_id: string; title: string; bidang: string; grade: number | null }[]
+  >;
+}
+
+export interface EvaluationResponse {
+  generated_at: string;
+  n_queries: number;
+  n_qrels: number;
+  is_draft: boolean;
+  warning: string | null;
+  agreement: {
+    mode?: "single" | "two_annotators";
+    total_pool: number;
+    annotated: number;
+    incomplete: number;
+    conflicts: number;
+    agreement_rate: number;
+    weighted_kappa: number | null;
+  } | null;
+  models: Record<"boolean" | "boolean_rerank" | "vsm" | "bm25", EvalModelMetrics>;
+  lenient_sensitivity: { vsm: EvalModelMetrics; bm25: EvalModelMetrics };
+  per_query: EvalPerQueryItem[];
+  preprocessing_ablation: {
+    code: string;
+    label: string;
+    vocab_size: number;
+    avgdl: number;
+    vsm: EvalModelMetrics;
+    bm25: EvalModelMetrics;
+  }[];
+  weighting_ablation: (EvalModelMetrics & { code: string; label: string })[];
+  bm25_grid: { k1: number; b: number; map: number; p10: number }[];
+}
+
 export interface MetricsResponse {
   p_at: Record<string, number>;
   r_at: Record<string, number>;

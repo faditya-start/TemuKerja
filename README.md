@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TemuKerja
 
-## Getting Started
+TemuKerja adalah mesin pencarian lowongan kerja level pemula berbahasa Indonesia.
+Implementasinya membandingkan Boolean Retrieval, VSM TF-IDF dengan cosine similarity,
+dan Okapi BM25.
 
-First, run the development server:
+## Persyaratan
+
+- Windows, macOS, atau Linux
+- Python 3.12
+- Node.js 20+
+
+## Menjalankan lokal
 
 ```bash
+# 1. Buat virtual environment Python
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+
+# 2. Pasang dependensi
+pip install -r requirements-dev.txt
+
+# 3. Pasang dependensi frontend
+npm ci
+
+# 4. Jalankan Next.js dan FastAPI
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Aplikasi tersedia di `http://localhost:3000`. API tersedia di `http://localhost:8000/api`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+macOS/Linux:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+npm ci
+npm run dev
+```
 
-## Learn More
+## Perintah validasi
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run test:py
+npm run lint:py
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Korpus, indeks, query uji, dan hasil evaluasi sudah tersedia di repo. Untuk membentuk
+ulang semuanya:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+python scripts/build_dataset.py
+python scripts/build_index.py
+python -m scripts.run_evaluation --all
+```
 
-## Deploy on Vercel
+## Anotasi manusia M9
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Jalankan `python -m scripts.make_pool` untuk menyimpan pool ke `data/eval/pool/Q*.csv`.
+2. Isi kolom `label_a` dan `label_b` dengan grade `0`, `1`, atau `2` oleh dua anotator.
+3. Untuk semua baris yang berbeda, isi `adjudicated_grade` melalui adjudikasi kelompok.
+4. Jalankan pemeriksaan: `python -m scripts.finalize_qrels --dry-run`.
+5. Setelah semua label lengkap, jalankan:
+   `python -m scripts.finalize_qrels`
+6. Bangun ulang evaluasi:
+   `python -m scripts.run_evaluation --all`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Untuk tahap anotasi tunggal oleh satu anggota:
+
+```bash
+python -m scripts.finalize_qrels --dry-run --allow-single \
+  --annotator-a "Nama — NIM"
+python -m scripts.finalize_qrels --allow-single \
+  --annotator-a "Nama — NIM"
+```
+
+## Variabel lingkungan
+
+Tidak ada variabel lingkungan atau rahasia yang diperlukan.
+
+## Struktur utama
+
+- `app/`: halaman Next.js;
+- `components/`: komponen UI;
+- `api/index.py`: FastAPI entry untuk Vercel Python Function;
+- `ir/`: implementasi preprocessing dan mesin IR;
+- `data/`: korpus, indeks, sumber daya, qrels, dan hasil;
+- `tests/`: unit dan integration test;
+- `docs/`: PRD dan dokumen pendukung laporan.
+
+## Deploy ke Vercel
+
+1. Push repository ke GitHub.
+2. Impor repository melalui Vercel dan pilih framework Next.js.
+3. Deploy dari branch `main`.
+4. Verifikasi:
+   - `GET /api/health`;
+   - pencarian Q01 untuk Boolean, VSM, dan BM25;
+   - halaman `/hitung`;
+   - halaman `/evaluasi`;
+   - Lighthouse untuk target Performance dan Accessibility.
+
+Konfigurasi production berada pada `vercel.json`, `.vercelignore`, dan
+`.python-version`. Next.js meneruskan `/api/*` ke uvicorn hanya pada development;
+Vercel meneruskannya ke fungsi Python pada production.

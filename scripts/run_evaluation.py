@@ -72,7 +72,9 @@ def _mean_metrics(rows: list[dict[str, float]]) -> dict[str, float]:
     }
 
 
-def _build_index_for_options(corpus: list[dict[str, str]], opts: PreprocessOptions) -> InvertedIndex:
+def _build_index_for_options(
+    corpus: list[dict[str, str]], opts: PreprocessOptions
+) -> InvertedIndex:
     docs = {d["doc_id"]: analyze(d["text"], opts).terms for d in corpus}
     return InvertedIndex.build(docs, meta={"preprocess": opts.key()})
 
@@ -117,8 +119,16 @@ def main() -> None:
 
     is_draft = not all(verified_flags) if verified_flags else True
     warning = (
-        "Qrels masih berisi label draf AI (verified = false). Angka di bawah hanya untuk uji pipeline dan tidak boleh masuk laporan final."
+        "Qrels masih berisi label draf AI (verified = false). "
+        "Angka di bawah hanya untuk uji pipeline dan tidak boleh masuk laporan final."
         if is_draft
+        else None
+    )
+
+    agreement_path = EVAL_DIR / "agreement.json"
+    agreement = (
+        json.loads(agreement_path.read_text(encoding="utf-8"))
+        if agreement_path.exists()
         else None
     )
 
@@ -173,13 +183,13 @@ def main() -> None:
         lenient_agg["vsm"].append(_eval_ranked(vsm_ranked, rel_lenient, grades))
         lenient_agg["bm25"].append(_eval_ranked(bm25_ranked, rel_lenient, grades))
 
-        def _top10_meta(ids: list[str]) -> list[dict]:
+        def _top10_meta(ids: list[str], g: dict[str, int] = grades) -> list[dict]:
             return [
                 {
                     "doc_id": d,
                     "title": docs[d]["title"],
                     "bidang": docs[d]["bidang"],
-                    "grade": grades.get(d),
+                    "grade": g.get(d),
                 }
                 for d in ids[:10]
             ]
@@ -277,6 +287,7 @@ def main() -> None:
         "n_qrels": sum(len(v) for v in qrels.values()),
         "is_draft": is_draft,
         "warning": warning,
+        "agreement": agreement,
         "models": models_summary,
         "lenient_sensitivity": {
             "vsm": _mean_metrics(lenient_agg["vsm"]),
@@ -302,22 +313,29 @@ def main() -> None:
         for pq in per_query:
             for mname in ("boolean", "boolean_rerank", "vsm", "bm25"):
                 m = pq["metrics"][mname]
-                w.writerow(
-                    [pq["query_id"], pq["query"], mname, m["p5"], m["p10"], m["r10"], m["ap"], m["rr"], m["ndcg10"]]
-                )
+                w.writerow([
+                    pq["query_id"], pq["query"], mname,
+                    m["p5"], m["p10"], m["r10"], m["ap"], m["rr"], m["ndcg10"],
+                ])
 
     # CSV ablation
     with (RESULTS_DIR / "ablation.csv").open("w", encoding="utf-8", newline="\n") as f:
         w = csv.writer(f)
-        w.writerow(["type", "code", "label", "model", "map", "p10", "ndcg10", "vocab_size", "avgdl"])
+        w.writerow([
+            "type", "code", "label", "model", "map", "p10", "ndcg10", "vocab_size", "avgdl"
+        ])
         for row in preprocessing_ablation:
             for mname in ("vsm", "bm25"):
                 m = row[mname]
-                w.writerow(
-                    ["preprocess", row["code"], row["label"], mname, m["map"], m["p10"], m["ndcg10"], row["vocab_size"], row["avgdl"]]
-                )
+                w.writerow([
+                    "preprocess", row["code"], row["label"], mname,
+                    m["map"], m["p10"], m["ndcg10"], row["vocab_size"], row["avgdl"],
+                ])
         for row in weighting_ablation:
-            w.writerow(["weighting", row["code"], row["label"], "vsm", row["map"], row["p10"], row["ndcg10"], "", ""])
+            w.writerow([
+                "weighting", row["code"], row["label"], "vsm",
+                row["map"], row["p10"], row["ndcg10"], "", "",
+            ])
 
     # CSV bm25_grid
     with (RESULTS_DIR / "bm25_grid.csv").open("w", encoding="utf-8", newline="\n") as f:
@@ -327,10 +345,11 @@ def main() -> None:
             w.writerow([row["k1"], row["b"], row["map"], row["p10"]])
 
     # tables.md siap tempel
+    status_tag = "DRAF AI" if is_draft else "TERVERIFIKASI"
     md_lines = [
         "# Tabel Hasil Evaluasi TemuKerja",
         "",
-        f"> Dihasilkan otomatis oleh `scripts/run_evaluation.py` ({'DRAF AI' if is_draft else 'TERVERIFIKASI'}).",
+        f"> Dihasilkan otomatis oleh `scripts/run_evaluation.py` ({status_tag}).",
         "",
         "## Perbandingan Model (Rata-rata 15 Query)",
         "",
@@ -340,9 +359,12 @@ def main() -> None:
     for mname in ("boolean", "boolean_rerank", "vsm", "bm25"):
         m = models_summary[mname]
         md_lines.append(
-            f"| {mname.upper()} | {m['p5']:.4f} | {m['p10']:.4f} | {m['r10']:.4f} | {m['map']:.4f} | {m['mrr']:.4f} | {m['ndcg10']:.4f} |"
+            f"| {mname.upper()} | {m['p5']:.4f} | {m['p10']:.4f} | "
+            f"{m['r10']:.4f} | {m['map']:.4f} | {m['mrr']:.4f} | {m['ndcg10']:.4f} |"
         )
-    (RESULTS_DIR / "tables.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8", newline="\n")
+    (RESULTS_DIR / "tables.md").write_text(
+        "\n".join(md_lines) + "\n", encoding="utf-8", newline="\n"
+    )
 
     print(f"Evaluasi selesai ({'DRAF AI' if is_draft else 'VERIFIED'}). Output -> {RESULTS_DIR}")
 

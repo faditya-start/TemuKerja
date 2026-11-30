@@ -74,10 +74,18 @@ def main() -> None:
 
         out_path = POOL_DIR / f"{qid}.csv"
         with out_path.open("w", encoding="utf-8", newline="\n") as out:
-            writer = csv.DictWriter(
-                out,
-                fieldnames=["doc_id", "title", "company", "bidang", "skills", "description", "label_a", "label_b"],
-            )
+            fieldnames = [
+                "doc_id",
+                "title",
+                "company",
+                "bidang",
+                "skills",
+                "description",
+                "label_a",
+                "label_b",
+                "adjudicated_grade",
+            ]
+            writer = csv.DictWriter(out, fieldnames=fieldnames)
             writer.writeheader()
             for doc_id in combined:
                 doc = docs[doc_id]
@@ -91,6 +99,7 @@ def main() -> None:
                         "description": doc["description"][:400].replace("\n", " "),
                         "label_a": "",
                         "label_b": "",
+                        "adjudicated_grade": "",
                     }
                 )
         print(f"{qid}: {len(combined)} dokumen -> {out_path.relative_to(EVAL_DIR.parent.parent)}")
