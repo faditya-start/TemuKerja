@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
+const apiHost = process.env.API_HOST?.replace(/^https?:\/\//, "").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -13,11 +14,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Lokal: /api/* diteruskan ke uvicorn :8000. Di Vercel, vercel.json
-  // mengarahkan /api/* ke Python Function api/index.py (PRD §15.1).
+  // Lokal meneruskan ke uvicorn :8000; Render memakai host API dari Blueprint.
   async rewrites() {
-    if (!isDev) return [];
-    return [{ source: "/api/:path*", destination: "http://127.0.0.1:8000/api/:path*" }];
+    if (isDev) {
+      return [{ source: "/api/:path*", destination: "http://127.0.0.1:8000/api/:path*" }];
+    }
+    if (apiHost) {
+      return [{ source: "/api/:path*", destination: `https://${apiHost}/api/:path*` }];
+    }
+    return [];
   },
   async headers() {
     return [

@@ -78,19 +78,41 @@ python -m scripts.finalize_qrels --allow-single \
   --annotator-a "Nama — NIM"
 ```
 
-## Variabel lingkungan
-
-Tidak ada variabel lingkungan atau rahasia yang diperlukan.
-
 ## Struktur utama
 
 - `app/`: halaman Next.js;
 - `components/`: komponen UI;
-- `api/index.py`: FastAPI entry untuk Vercel Python Function;
+- `api/index.py`: entry FastAPI;
 - `ir/`: implementasi preprocessing dan mesin IR;
 - `data/`: korpus, indeks, sumber daya, qrels, dan hasil;
 - `tests/`: unit dan integration test;
 - `docs/`: PRD dan dokumen pendukung laporan.
+
+## Deploy ke Render (gratis)
+
+Repository menyediakan `render.yaml` sebagai Blueprint dengan dua layanan web gratis
+di region Singapore:
+
+- `temukerja-api`: FastAPI dan indeks pencarian;
+- `temukerja`: Next.js, dengan `/api/*` diteruskan ke API secara same-origin.
+
+Langkah deploy:
+
+1. Push repository ke GitHub.
+2. Di Render, pilih **New → Blueprint** dan hubungkan repository.
+3. Tinjau Blueprint; pastikan kedua layanan menggunakan plan Free dan region Singapore.
+4. Deploy Blueprint dan tunggu kedua layanan berstatus **Live**.
+5. Buka URL frontend `temukerja` dan periksa `/api/health`; status harus `ok` dengan
+   400 dokumen.
+
+Blueprint mengisi `API_HOST` frontend dari hostname publik layanan API. Jika membuat
+layanan satu per satu, isi `API_HOST` dengan hostname API saja (tanpa `https://`),
+kemudian deploy ulang frontend.
+
+Render Free menidurkan web service yang tidak menerima trafik selama 15 menit. Request
+pertama setelah tidur dapat membutuhkan sekitar satu menit untuk membangunkan layanan.
+Kuota 750 jam instance gratis per workspace dibagi oleh semua layanan; dua layanan
+berarti kuota gabungan dapat habis lebih cepat bila keduanya aktif terus-menerus.
 
 ## Deploy ke Vercel
 
@@ -104,6 +126,6 @@ Tidak ada variabel lingkungan atau rahasia yang diperlukan.
    - halaman `/evaluasi`;
    - Lighthouse untuk target Performance dan Accessibility.
 
-Konfigurasi production berada pada `vercel.json`, `.vercelignore`, dan
-`.python-version`. Next.js meneruskan `/api/*` ke uvicorn hanya pada development;
-Vercel meneruskannya ke fungsi Python pada production.
+Konfigurasi Vercel tetap tersedia pada `vercel.json`, `.vercelignore`, dan
+`.python-version`. Next.js meneruskan `/api/*` ke uvicorn saat development; di production
+rewrite ditentukan oleh konfigurasi platform deployment.

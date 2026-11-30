@@ -1070,6 +1070,12 @@ temukerja/
 
 ## 15. Deployment ke Vercel
 
+Vercel adalah target deployment utama PRD. Sebagai alternatif untuk demo gratis,
+repository juga menyediakan `render.yaml` untuk menjalankan frontend Next.js dan API
+FastAPI sebagai dua web service Render terpisah. Pada Render, `API_HOST` mengatur rewrite
+same-origin `/api/*` dari frontend ke API; layanan gratis dapat sleep setelah idle dan
+request pertama berikutnya bisa tertunda.
+
 ### 15.1 Konfigurasi
 
 **`vercel.json`**
