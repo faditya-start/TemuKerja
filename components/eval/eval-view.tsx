@@ -330,7 +330,7 @@ export function EvalView() {
                     {isOpen && (
                       <div className="grid gap-3 border-t border-line bg-surface-2/40 p-4 md:grid-cols-3">
                         {(["boolean", "vsm", "bm25"] as const).map((m) => (
-                          <div key={m}>
+                          <div key={m} className="min-w-0">
                             <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase text-ink-muted">
                               <span>{m}</span>
                               <span className="font-mono">P@10 {num(pq.metrics[m].p10, 2)}</span>
@@ -341,7 +341,7 @@ export function EvalView() {
                                   key={item.doc_id}
                                   className="flex items-center justify-between gap-2 rounded bg-surface px-2 py-1 ring-1 ring-line"
                                 >
-                                  <span className="truncate">
+                                  <span className="min-w-0 truncate">
                                     <span className="mr-1.5 font-mono text-ink-muted">{idx + 1}.</span>
                                     <Link href={`/lowongan/${item.doc_id}`} className="font-mono text-primary hover:underline">
                                       {item.doc_id}
