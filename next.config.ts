@@ -1,11 +1,16 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
-const apiHost = process.env.API_HOST?.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+// API_HOST: hostname saja (Render, mis. temukerja-api.onrender.com -> https) atau origin lengkap
+// (mis. http://127.0.0.1:8000 untuk menguji build produksi di laptop).
+const rawApiHost = process.env.API_HOST?.trim();
+const apiOrigin = rawApiHost
+  ? (/^https?:\/\//.test(rawApiHost) ? rawApiHost : `https://${rawApiHost}`).replace(/\/+$/, "")
+  : undefined;
 
 // Rewrite dikunci saat `next build`. Bila API_HOST kosong di Render, semua /api/* di frontend
 // akan 404 walau layanan API hidup. Beri tahu sejak build, bukan setelah deploy.
-if (!isDev && process.env.RENDER && !apiHost) {
+if (!isDev && process.env.RENDER && !apiOrigin) {
   console.warn(
     "[temukerja] API_HOST kosong saat build di Render, jadi /api/* tidak diteruskan ke layanan API. " +
       "Isi API_HOST dengan hostname API tanpa https:// (mis. temukerja-api.onrender.com), lalu deploy ulang frontend.",
@@ -33,8 +38,8 @@ const nextConfig: NextConfig = {
     if (isDev) {
       return [{ source: "/api/:path*", destination: "http://127.0.0.1:8000/api/:path*" }];
     }
-    if (apiHost) {
-      return [{ source: "/api/:path*", destination: `https://${apiHost}/api/:path*` }];
+    if (apiOrigin) {
+      return [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }];
     }
     return [];
   },
