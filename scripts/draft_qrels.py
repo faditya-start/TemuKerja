@@ -110,6 +110,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         writer = csv.DictWriter(
             out,
             fieldnames=["query_id", "doc_id", "grade", "annotator_a", "annotator_b", "verified"],
+            lineterminator="\n",
         )
         writer.writeheader()
         writer.writerows(rows)

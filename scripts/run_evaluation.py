@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from ir.bm25 import BM25Config, BM25Model
@@ -97,10 +98,10 @@ def _rank_vsm_or_bm25(
     return [r.doc_id for r in ranked]
 
 
-def main() -> None:
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Jalankan evaluasi IR TemuKerja")
     parser.add_argument("--all", action="store_true", help="Jalankan juga ablasi dan grid BM25")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     corpus = load_corpus(CORPUS_PATH)
     docs = {d["doc_id"]: d for d in corpus}
@@ -305,8 +306,10 @@ def main() -> None:
     )
 
     # CSV per_query
+    # lineterminator="\n": csv.writer memakai \r\n sendiri walau berkas dibuka dengan newline="\n",
+    # sehingga hasilnya CRLF di Windows dan git menandainya berubah padahal isinya sama.
     with (RESULTS_DIR / "per_query.csv").open("w", encoding="utf-8", newline="\n") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["query_id", "query", "model", "p5", "p10", "r10", "ap", "rr", "ndcg10"])
         for pq in per_query:
             for mname in ("boolean", "boolean_rerank", "vsm", "bm25"):
@@ -327,7 +330,7 @@ def main() -> None:
 
     # CSV ablation
     with (RESULTS_DIR / "ablation.csv").open("w", encoding="utf-8", newline="\n") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(
             ["type", "code", "label", "model", "map", "p10", "ndcg10", "vocab_size", "avgdl"]
         )
@@ -364,7 +367,7 @@ def main() -> None:
 
     # CSV bm25_grid
     with (RESULTS_DIR / "bm25_grid.csv").open("w", encoding="utf-8", newline="\n") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["k1", "b", "map", "p10"])
         for row in bm25_grid:
             w.writerow([row["k1"], row["b"], row["map"], row["p10"]])

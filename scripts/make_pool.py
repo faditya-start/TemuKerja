@@ -121,7 +121,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
         out_path = POOL_DIR / f"{qid}.csv"
         with out_path.open("w", encoding="utf-8", newline="\n") as out:
-            writer = csv.DictWriter(out, fieldnames=FIELDNAMES)
+            writer = csv.DictWriter(out, fieldnames=FIELDNAMES, lineterminator="\n")
             writer.writeheader()
             for doc_id in combined:
                 doc = docs[doc_id]

@@ -73,6 +73,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     conflicts: list[dict[str, str]] = []
     incomplete: list[str] = []
     query_all_double: dict[str, bool] = {}
+    progress: dict[str, dict[str, int]] = {}
     total = 0
 
     for pool_path in pool_files:
@@ -85,11 +86,14 @@ def main(argv: Sequence[str] | None = None) -> None:
             raise ValueError(f"{pool_path} tidak memiliki kolom label_a dan label_b")
 
         query_all_double[query_id] = bool(pool_rows)
+        stats = progress[query_id] = {"rows": len(pool_rows), "a": 0, "b": 0, "conflicts": 0}
         for item in pool_rows:
             total += 1
             doc_id = item["doc_id"]
             a = _grade(item.get("label_a", ""))
             b = _grade(item.get("label_b", ""))
+            stats["a"] += a is not None
+            stats["b"] += b is not None
             if a is None or (b is None and not args.allow_single):
                 incomplete.append(f"{query_id}/{doc_id}: label manusia belum lengkap")
                 query_all_double[query_id] = False
@@ -107,6 +111,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
             disagree = b is not None and a != b
             if disagree and resolved is None:
+                stats["conflicts"] += 1
                 conflicts.append(
                     {
                         "query_id": query_id,
@@ -158,6 +163,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         "incomplete_rows": incomplete[:100],
     }
 
+    print("Progres per query (A = label_a terisi, B = label_b terisi):")
+    print(f"{'Query':<7}{'Baris':>5}{'A':>6}{'B':>6}{'Konflik':>9}")
+    for qid, s in progress.items():
+        print(f"{qid:<7}{s['rows']:>5}{s['a']:>6}{s['b']:>6}{s['conflicts']:>9}")
+    print()
     print(
         f"Pool={total}, anotasi lengkap={n_annotated}, "
         f"konflik={len(conflicts)}, incomplete={len(incomplete)}"
@@ -181,7 +191,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise SystemExit(f"Jumlah qrels ({len(rows)}) tidak sama dengan pool ({total}).")
 
     with OUT_PATH.open("w", encoding="utf-8", newline="\n") as f:
-        writer = csv.DictWriter(f, fieldnames=QRELS_FIELDS)
+        writer = csv.DictWriter(f, fieldnames=QRELS_FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

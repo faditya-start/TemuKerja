@@ -56,6 +56,26 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+# --- akhir baris & reproduksibilitas -----------------------------------------------------
+def test_every_generated_file_uses_lf_line_endings(tmp_path, monkeypatch):
+    """csv.writer memakai \\r\\n sendiri; di Windows itu membuat git menandai berkas berubah
+    padahal isinya sama dan mengacaukan hash. Semua keluaran skrip harus LF."""
+    import scripts.run_evaluation as ev
+
+    monkeypatch.setattr(ev, "RESULTS_DIR", tmp_path / "results")
+    ev.main([])  # tanpa --all: tetap menulis semua berkas hasil
+    monkeypatch.setattr(mp, "POOL_DIR", tmp_path / "pool")
+    mp.main([])
+    monkeypatch.setattr(dq, "QRELS_PATH", tmp_path / "qrels_draft.csv")
+    monkeypatch.setattr(dq, "POOL_DIR", tmp_path / "pool")
+    dq.main([])
+
+    written = [p for p in tmp_path.rglob("*") if p.is_file()]
+    assert len(written) >= 5 + 15 + 1
+    crlf = [p.name for p in written if b"\r\n" in p.read_bytes()]
+    assert crlf == []
+
+
 # --- make_pool ---------------------------------------------------------------------------
 def test_order_pool_sorts_before_shuffle_so_order_never_depends_on_hashing():
     ids = {"JOB-0003", "JOB-0001", "JOB-0002"}
@@ -238,6 +258,19 @@ def test_single_annotator_mode_has_no_kappa(fin_env):
     assert r["double_annotated"] == 0
     rows = read_csv(fin_env / "qrels.csv")
     assert all(x["annotator_b"] == "" and x["verified"] == "true" for x in rows)
+
+
+def test_progress_table_shows_per_query_counts(fin_env, capsys):
+    write_pool(
+        fin_env / "pool" / "Q01.csv",
+        [("JOB-0001", "2", "2", ""), ("JOB-0002", "1", "0", ""), ("JOB-0003", "", "", "")],
+    )
+    write_pool(fin_env / "pool" / "Q02.csv", [("JOB-0004", "0", "", "")])
+    fq.main(["--dry-run", "--allow-single", *TWO])
+    out = capsys.readouterr().out
+    lines = {ln.split()[0]: ln.split() for ln in out.splitlines() if ln.startswith("Q0")}
+    assert lines["Q01"][1:] == ["3", "2", "2", "1"]  # baris, A terisi, B terisi, konflik
+    assert lines["Q02"][1:] == ["1", "1", "0", "0"]
 
 
 def test_mixed_mode_computes_kappa_only_on_double_annotated_subset(fin_env):
