@@ -21,6 +21,7 @@ import json
 from collections.abc import Sequence
 
 from ir.config import EVAL_DIR
+from ir.csvio import CsvFormatError, read_rows
 from ir.metrics import cohen_kappa
 
 POOL_DIR = EVAL_DIR / "pool"
@@ -29,12 +30,13 @@ REPORT_PATH = EVAL_DIR / "agreement.json"
 QRELS_FIELDS = ["query_id", "doc_id", "grade", "annotator_a", "annotator_b", "verified"]
 
 
-def _grade(value: str) -> int | None:
+def _grade(value: str, where: str = "") -> int | None:
     value = value.strip()
     if value == "":
         return None
     if value not in {"0", "1", "2"}:
-        raise ValueError(f"Label harus 0, 1, atau 2; diterima: {value!r}")
+        place = f"{where}: " if where else ""
+        raise ValueError(f"{place}label harus 0, 1, atau 2; diterima: {value!r}")
     return int(value)
 
 
@@ -78,8 +80,10 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     for pool_path in pool_files:
         query_id = pool_path.stem
-        with pool_path.open(encoding="utf-8", newline="") as f:
-            pool_rows = list(csv.DictReader(f))
+        try:
+            pool_rows = read_rows(pool_path)
+        except CsvFormatError as e:
+            raise SystemExit(f"{e}\nqrels.csv tidak diubah.") from e
 
         fieldnames = list(pool_rows[0].keys()) if pool_rows else []
         if "label_a" not in fieldnames or "label_b" not in fieldnames:
@@ -90,8 +94,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         for item in pool_rows:
             total += 1
             doc_id = item["doc_id"]
-            a = _grade(item.get("label_a", ""))
-            b = _grade(item.get("label_b", ""))
+            a = _grade(item.get("label_a", ""), f"{query_id}/{doc_id} label_a")
+            b = _grade(item.get("label_b", ""), f"{query_id}/{doc_id} label_b")
             stats["a"] += a is not None
             stats["b"] += b is not None
             if a is None or (b is None and not args.allow_single):
@@ -107,7 +111,11 @@ def main(argv: Sequence[str] | None = None) -> None:
                 pairs_b.append(b)
 
             adjudicated = item.get("adjudicated_grade", "").strip()
-            resolved = _grade(adjudicated) if adjudicated else None
+            resolved = (
+                _grade(adjudicated, f"{query_id}/{doc_id} adjudicated_grade")
+                if adjudicated
+                else None
+            )
 
             disagree = b is not None and a != b
             if disagree and resolved is None:

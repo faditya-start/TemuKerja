@@ -22,6 +22,7 @@ from ir.bm25 import BM25Config, BM25Model
 from ir.boolean import BooleanSyntaxError, EmptyQueryError, boolean_search
 from ir.config import EVAL_DIR, SEED
 from ir.corpus import CORPUS_PATH, DEFAULT_INDEX_PATH, file_sha256, load_corpus
+from ir.csvio import CsvFormatError, read_rows
 from ir.index import InvertedIndex
 from ir.preprocess import analyze
 from ir.ranking import rank_documents
@@ -44,14 +45,21 @@ def order_pool(pool_ids: Iterable[str], leakage: Iterable[str], rng: random.Rand
 
 
 def protected_pool_files(pool_dir: Path) -> list[Path]:
-    """Berkas pool yang sudah berisi minimal satu label manusia."""
+    """Berkas pool yang sudah berisi minimal satu label manusia.
+
+    Berkas yang tidak bisa dibaca dengan aman (mis. bukan UTF-8) juga dianggap terlindungi:
+    lebih baik menolak menimpa daripada menghapus pekerjaan yang tidak bisa diverifikasi.
+    """
     protected = []
     for path in sorted(pool_dir.glob("Q*.csv")):
-        with path.open(encoding="utf-8", newline="") as f:
-            if any(
-                (row.get(col) or "").strip() for row in csv.DictReader(f) for col in LABEL_COLUMNS
-            ):
-                protected.append(path)
+        try:
+            has_labels = any(
+                (row.get(col) or "").strip() for row in read_rows(path) for col in LABEL_COLUMNS
+            )
+        except CsvFormatError:
+            has_labels = True
+        if has_labels:
+            protected.append(path)
     return protected
 
 

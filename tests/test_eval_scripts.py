@@ -298,10 +298,13 @@ def test_mixed_mode_computes_kappa_only_on_double_annotated_subset(fin_env):
     assert rows["JOB-0004"]["grade"] == "2"
 
 
-def test_invalid_grade_is_rejected(fin_env):
-    write_pool(fin_env / "pool" / "Q01.csv", [("JOB-0001", "3", "3", "")])
-    with pytest.raises(ValueError):
+def test_invalid_grade_is_rejected_and_names_the_offending_cell(fin_env):
+    write_pool(
+        fin_env / "pool" / "Q01.csv", [("JOB-0001", "2", "2", ""), ("JOB-0007", "ya", "2", "")]
+    )
+    with pytest.raises(ValueError) as e:
         fq.main(TWO)
+    assert "Q01/JOB-0007 label_a" in str(e.value) and "'ya'" in str(e.value)
 
 
 def test_empty_pool_never_overwrites_existing_qrels(fin_env):

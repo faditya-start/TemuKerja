@@ -19,6 +19,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from ir.config import EVAL_DIR
+from ir.csvio import CsvFormatError, read_rows
 from ir.preprocess import analyze
 
 POOL_DIR: Path = EVAL_DIR / "pool"
@@ -54,10 +55,13 @@ def _score_pair(qid: str, query: str, title: str, skills: str, description: str)
 
 
 def has_verified_rows(path: Path) -> bool:
+    """True bila qrels memuat label terverifikasi, atau tidak bisa dibaca dengan aman."""
     if not path.exists():
         return False
-    with path.open(encoding="utf-8", newline="") as f:
-        return any((r.get("verified") or "").strip().lower() == "true" for r in csv.DictReader(f))
+    try:
+        return any((r.get("verified") or "").strip().lower() == "true" for r in read_rows(path))
+    except CsvFormatError:
+        return True
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -85,26 +89,26 @@ def main(argv: Sequence[str] | None = None) -> None:
         pool_path = POOL_DIR / f"{qid}.csv"
         if not pool_path.exists():
             continue
-        with pool_path.open(encoding="utf-8", newline="") as f:
-            for item in csv.DictReader(f):
-                grade = _score_pair(
-                    qid,
-                    queries[qid],
-                    item["title"],
-                    item["skills"],
-                    item["description"],
-                )
-                counts[grade] += 1
-                rows.append(
-                    {
-                        "query_id": qid,
-                        "doc_id": item["doc_id"],
-                        "grade": str(grade),
-                        "annotator_a": "ai_draft",
-                        "annotator_b": "",
-                        "verified": "false",
-                    }
-                )
+        # read_rows: tahan hasil simpanan Excel (BOM, titik koma) pada berkas pool.
+        for item in read_rows(pool_path):
+            grade = _score_pair(
+                qid,
+                queries[qid],
+                item["title"],
+                item["skills"],
+                item["description"],
+            )
+            counts[grade] += 1
+            rows.append(
+                {
+                    "query_id": qid,
+                    "doc_id": item["doc_id"],
+                    "grade": str(grade),
+                    "annotator_a": "ai_draft",
+                    "annotator_b": "",
+                    "verified": "false",
+                }
+            )
 
     with QRELS_PATH.open("w", encoding="utf-8", newline="\n") as out:
         writer = csv.DictWriter(
