@@ -1,0 +1,16 @@
+query_id,annotator_a,annotator_b
+Q01,Anggota 1,Anggota 2
+Q02,Anggota 2,
+Q03,Anggota 1,
+Q04,Anggota 2,
+Q05,Anggota 1,
+Q06,Anggota 3,
+Q07,Anggota 1,
+Q08,Anggota 1,Anggota 2
+Q09,Anggota 3,
+Q10,Anggota 3,
+Q11,Anggota 2,Anggota 3
+Q12,Anggota 3,
+Q13,Anggota 2,
+Q14,Anggota 3,Anggota 1
+Q15,Anggota 2,Anggota 3

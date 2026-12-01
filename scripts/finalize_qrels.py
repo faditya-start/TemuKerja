@@ -11,6 +11,10 @@ Penggunaan:
   2. Periksa progres:  python -m scripts.finalize_qrels --dry-run [opsi]
   3. Baris yang A dan B-nya berbeda: isi adjudicated_grade setelah didiskusikan bersama.
   4. Tulis hasil:      python -m scripts.finalize_qrels [opsi]
+
+Nama anotator: tanpa data/eval/annotators.csv, --annotator-a/--annotator-b dipakai untuk
+seluruh baris. Bila pekerjaan dibagi per query, salin data/eval/annotators.example.csv
+menjadi annotators.csv agar nama di qrels sesuai orang yang benar-benar menilai.
 """
 
 from __future__ import annotations
@@ -27,7 +31,28 @@ from ir.metrics import cohen_kappa
 POOL_DIR = EVAL_DIR / "pool"
 OUT_PATH = EVAL_DIR / "qrels.csv"
 REPORT_PATH = EVAL_DIR / "agreement.json"
+ANNOTATORS_PATH = EVAL_DIR / "annotators.csv"
 QRELS_FIELDS = ["query_id", "doc_id", "grade", "annotator_a", "annotator_b", "verified"]
+
+
+def load_annotators(path) -> dict[str, tuple[str, str]]:
+    """Peta query_id -> (nama anotator A, nama anotator B) dari annotators.csv (opsional)."""
+    if not path.exists():
+        return {}
+    try:
+        rows = read_rows(path)
+    except CsvFormatError as e:
+        raise SystemExit(f"{e}\nqrels.csv tidak diubah.") from e
+    if rows and "query_id" not in rows[0]:
+        raise SystemExit(
+            f"{path.name} harus memiliki kolom query_id, annotator_a, annotator_b "
+            f"(ditemukan: {', '.join(rows[0])}). qrels.csv tidak diubah."
+        )
+    return {
+        r["query_id"].strip(): (r.get("annotator_a", "").strip(), r.get("annotator_b", "").strip())
+        for r in rows
+        if r["query_id"].strip()
+    }
 
 
 def _grade(value: str, where: str = "") -> int | None:
@@ -68,6 +93,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     if not pool_files:
         raise SystemExit(f"Tidak ada berkas pool Q*.csv di {POOL_DIR}. qrels.csv tidak diubah.")
 
+    names = load_annotators(ANNOTATORS_PATH)
     pairs_a: list[int] = []  # label pada baris yang dinilai dua orang
     pairs_b: list[int] = []
     n_annotated = 0
@@ -136,8 +162,10 @@ def main(argv: Sequence[str] | None = None) -> None:
                     "query_id": query_id,
                     "doc_id": doc_id,
                     "grade": "" if final_grade is None else str(final_grade),
-                    "annotator_a": args.annotator_a,
-                    "annotator_b": args.annotator_b if b is not None else "",
+                    "annotator_a": names.get(query_id, ("", ""))[0] or args.annotator_a,
+                    "annotator_b": (names.get(query_id, ("", ""))[1] or args.annotator_b)
+                    if b is not None
+                    else "",
                     "verified": "true" if final_grade is not None else "false",
                 }
             )

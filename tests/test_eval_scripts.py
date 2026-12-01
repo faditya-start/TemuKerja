@@ -273,6 +273,46 @@ def test_progress_table_shows_per_query_counts(fin_env, capsys):
     assert lines["Q02"][1:] == ["1", "1", "0", "0"]
 
 
+def test_per_query_annotator_names_are_recorded_truthfully(fin_env, monkeypatch):
+    """Tiga anggota membagi pekerjaan: nama di qrels harus orang yang benar-benar menilai."""
+    (fin_env / "annotators.csv").write_text(
+        "query_id,annotator_a,annotator_b\nQ01,Ani - 111,Budi - 222\nQ02,Citra - 333,\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(fq, "ANNOTATORS_PATH", fin_env / "annotators.csv")
+    write_pool(fin_env / "pool" / "Q01.csv", [("JOB-0001", "2", "2", "")])
+    write_pool(fin_env / "pool" / "Q02.csv", [("JOB-0002", "1", "", "")])
+    write_pool(fin_env / "pool" / "Q03.csv", [("JOB-0003", "0", "", "")])  # tidak dipetakan
+    fq.main(["--allow-single", "--annotator-a", "Default - 000"])
+    rows = {r["doc_id"]: r for r in read_csv(fin_env / "qrels.csv")}
+    assert (rows["JOB-0001"]["annotator_a"], rows["JOB-0001"]["annotator_b"]) == (
+        "Ani - 111",
+        "Budi - 222",
+    )
+    assert (rows["JOB-0002"]["annotator_a"], rows["JOB-0002"]["annotator_b"]) == ("Citra - 333", "")
+    assert rows["JOB-0003"]["annotator_a"] == "Default - 000"  # query tanpa pemetaan
+
+
+def test_annotators_file_without_query_id_column_is_rejected(fin_env, monkeypatch):
+    (fin_env / "annotators.csv").write_text("nama,peran\nAni,A\n", encoding="utf-8")
+    monkeypatch.setattr(fq, "ANNOTATORS_PATH", fin_env / "annotators.csv")
+    write_pool(fin_env / "pool" / "Q01.csv", [("JOB-0001", "2", "", "")])
+    with pytest.raises(SystemExit) as e:
+        fq.main(["--allow-single"])
+    assert "query_id" in str(e.value)
+
+
+def test_committed_annotators_example_covers_all_queries_with_valid_names():
+    """Contoh alokasi di repo harus mencakup Q01-Q15 dan memberi tepat 5 query dua anotator."""
+    from ir.csvio import read_rows
+
+    rows = read_rows(EVAL_DIR / "annotators.example.csv")
+    assert [r["query_id"] for r in rows] == [f"Q{i:02d}" for i in range(1, 16)]
+    double = [r["query_id"] for r in rows if r["annotator_b"].strip()]
+    assert len(double) == 5
+    assert all(r["annotator_a"].strip() != r["annotator_b"].strip() for r in rows)
+
+
 def test_mixed_mode_computes_kappa_only_on_double_annotated_subset(fin_env):
     # Q01 dinilai dua orang (3 setuju, 1 beda yang sudah diadjudikasi); Q02 hanya oleh A.
     write_pool(
