@@ -11,7 +11,13 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test:py": "node scripts/py.mjs -m pytest",
-    "lint:py": "node scripts/py.mjs -m ruff check ."
+    "lint:py": "node scripts/py.mjs -m ruff check .",
+    "validate": "npm run lint && npm run typecheck && npm run lint:py && npm run test:py && npm run build",
+    "data:build": "node scripts/py.mjs scripts/build_dataset.py",
+    "index:build": "node scripts/py.mjs scripts/build_index.py",
+    "eval": "node scripts/py.mjs -m scripts.run_evaluation --all",
+    "qrels:status": "node scripts/py.mjs -m scripts.finalize_qrels --dry-run --allow-single",
+    "qrels:finalize": "node scripts/py.mjs -m scripts.finalize_qrels --allow-single"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
