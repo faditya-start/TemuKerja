@@ -7,6 +7,36 @@ import { useState } from "react";
 import { ErrorState, ResultSkeleton } from "@/components/states";
 import { api } from "@/lib/api";
 import { int, num } from "@/lib/format";
+import type { EvaluationResponse } from "@/lib/types";
+
+/** Kartu hijau yang hanya muncul setelah M9: label manusia terverifikasi (PRD §8.3). */
+function AgreementCard({ a }: { a: NonNullable<EvaluationResponse["agreement"]> }) {
+  const doubleQueries = a.fully_double_annotated_queries?.length ?? 0;
+  return (
+    <div className="mt-6 rounded-xl border border-success/40 bg-success-bg p-4 text-sm">
+      <p className="font-semibold text-ink">Anotasi manusia terverifikasi</p>
+      <p className="mt-1 text-xs text-ink-muted">
+        {int(a.annotated)} dari {int(a.total_pool)} dokumen dinilai.
+        {a.mode === "single" &&
+          " Mode anotasi tunggal: kesepakatan antar-anotator belum bisa dihitung, jadi sebutkan ini sebagai keterbatasan evaluasi."}
+        {a.mode !== "single" && a.agreement_rate != null && (
+          <>
+            {" "}
+            Pada {int(a.double_annotated ?? a.annotated)} dokumen yang dinilai dua anotator: agreement{" "}
+            {num(a.agreement_rate, 3)}, weighted Cohen κ{" "}
+            {a.weighted_kappa == null ? "tidak tersedia" : num(a.weighted_kappa, 3)}.
+          </>
+        )}
+        {a.mode === "mixed" && (
+          <>
+            {" "}
+            {int(doubleQueries)} dari {int(a.total_queries ?? 0)} query dinilai penuh oleh dua anotator.
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
 
 const MODEL_NAMES: { key: "vsm" | "bm25" | "boolean_rerank" | "boolean"; label: string }[] = [
   { key: "bm25", label: "Okapi BM25" },
@@ -76,25 +106,7 @@ export function EvalView() {
             </div>
           )}
 
-          {!data.is_draft && data.agreement && (
-            <div className="mt-6 rounded-xl border border-success/40 bg-success-bg p-4 text-sm">
-              <p className="font-semibold text-ink">Anotasi manusia terverifikasi</p>
-              <p className="mt-1 text-xs text-ink-muted">
-                {data.agreement.mode === "single"
-                  ? "Mode anotasi tunggal"
-                  : <>
-                      Agreement {num(data.agreement.agreement_rate, 3)}
-                      {" · "}
-                      weighted Cohen κ{" "}
-                      {data.agreement.weighted_kappa == null
-                        ? "—"
-                        : num(data.agreement.weighted_kappa, 3)}
-                      {" · "}
-                    </>}
-                {int(data.agreement.annotated)} dari {int(data.agreement.total_pool)} dokumen dinilai
-              </p>
-            </div>
-          )}
+          {!data.is_draft && data.agreement && <AgreementCard a={data.agreement} />}
 
           {/* Kartu metrik utama per model */}
           <section data-help-id="eval-metrics" className="mt-6 grid gap-4 md:grid-cols-2">

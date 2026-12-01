@@ -337,13 +337,19 @@ export interface EvaluationResponse {
   is_draft: boolean;
   warning: string | null;
   agreement: {
-    mode?: "single" | "two_annotators";
+    /** single: hanya A; mixed: sebagian query dinilai A dan B; two_annotators: semua baris A dan B. */
+    mode?: "single" | "mixed" | "two_annotators";
     total_pool: number;
     annotated: number;
     incomplete: number;
     conflicts: number;
-    agreement_rate: number;
+    /** null bila tidak ada baris yang dinilai dua anotator. */
+    agreement_rate: number | null;
     weighted_kappa: number | null;
+    double_annotated?: number;
+    double_annotated_share?: number;
+    total_queries?: number;
+    fully_double_annotated_queries?: string[];
   } | null;
   models: Record<"boolean" | "boolean_rerank" | "vsm" | "bm25", EvalModelMetrics>;
   lenient_sensitivity: { vsm: EvalModelMetrics; bm25: EvalModelMetrics };

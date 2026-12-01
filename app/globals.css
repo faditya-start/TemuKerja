@@ -20,6 +20,7 @@
   --marker-ink: #161a33;
   --stamp: #e8452c;
   --success: #12805c;
+  --success-bg: #dff4ea;
   --danger: #c8322b;
   --warning: #9a6a00;
   --warning-bg: #fff4cc;
@@ -53,6 +54,7 @@
   --marker-ink: #161a33;
   --stamp: #ff6a52;
   --success: #46c79a;
+  --success-bg: #12342a;
   --danger: #ff7a70;
   --warning: #f1c453;
   --warning-bg: #3a3214;
@@ -83,6 +85,7 @@
   --color-marker-ink: var(--marker-ink);
   --color-stamp: var(--stamp);
   --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-warning-bg: var(--warning-bg);
