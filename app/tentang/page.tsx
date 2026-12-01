@@ -20,7 +20,7 @@ const TEAM = [
   {
     role: "Anggota C — Frontend & Deploy",
     name: "Tim Pengembang",
-    modules: "Next.js App Router, design system Papan Lowongan, halaman analisis, Vercel",
+    modules: "Next.js App Router, design system Papan Lowongan, halaman analisis, deploy Render",
   },
 ];
 
