@@ -127,9 +127,7 @@ def main() -> None:
 
     agreement_path = EVAL_DIR / "agreement.json"
     agreement = (
-        json.loads(agreement_path.read_text(encoding="utf-8"))
-        if agreement_path.exists()
-        else None
+        json.loads(agreement_path.read_text(encoding="utf-8")) if agreement_path.exists() else None
     )
 
     vsm = VSMModel(index, VSMConfig())
@@ -313,29 +311,56 @@ def main() -> None:
         for pq in per_query:
             for mname in ("boolean", "boolean_rerank", "vsm", "bm25"):
                 m = pq["metrics"][mname]
-                w.writerow([
-                    pq["query_id"], pq["query"], mname,
-                    m["p5"], m["p10"], m["r10"], m["ap"], m["rr"], m["ndcg10"],
-                ])
+                w.writerow(
+                    [
+                        pq["query_id"],
+                        pq["query"],
+                        mname,
+                        m["p5"],
+                        m["p10"],
+                        m["r10"],
+                        m["ap"],
+                        m["rr"],
+                        m["ndcg10"],
+                    ]
+                )
 
     # CSV ablation
     with (RESULTS_DIR / "ablation.csv").open("w", encoding="utf-8", newline="\n") as f:
         w = csv.writer(f)
-        w.writerow([
-            "type", "code", "label", "model", "map", "p10", "ndcg10", "vocab_size", "avgdl"
-        ])
+        w.writerow(
+            ["type", "code", "label", "model", "map", "p10", "ndcg10", "vocab_size", "avgdl"]
+        )
         for row in preprocessing_ablation:
             for mname in ("vsm", "bm25"):
                 m = row[mname]
-                w.writerow([
-                    "preprocess", row["code"], row["label"], mname,
-                    m["map"], m["p10"], m["ndcg10"], row["vocab_size"], row["avgdl"],
-                ])
+                w.writerow(
+                    [
+                        "preprocess",
+                        row["code"],
+                        row["label"],
+                        mname,
+                        m["map"],
+                        m["p10"],
+                        m["ndcg10"],
+                        row["vocab_size"],
+                        row["avgdl"],
+                    ]
+                )
         for row in weighting_ablation:
-            w.writerow([
-                "weighting", row["code"], row["label"], "vsm",
-                row["map"], row["p10"], row["ndcg10"], "", "",
-            ])
+            w.writerow(
+                [
+                    "weighting",
+                    row["code"],
+                    row["label"],
+                    "vsm",
+                    row["map"],
+                    row["p10"],
+                    row["ndcg10"],
+                    "",
+                    "",
+                ]
+            )
 
     # CSV bm25_grid
     with (RESULTS_DIR / "bm25_grid.csv").open("w", encoding="utf-8", newline="\n") as f:
