@@ -22,6 +22,9 @@ jobs:
       - name: Python lint
         run: python -m ruff check .
 
+      - name: Python format
+        run: python -m ruff format --check ir api tests scripts
+
       - name: Python tests
         run: python -m pytest
 
