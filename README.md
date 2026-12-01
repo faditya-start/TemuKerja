@@ -1,134 +1,100 @@
 # TemuKerja
 
-TemuKerja adalah mesin pencarian lowongan kerja level pemula berbahasa Indonesia.
-Implementasinya membandingkan Boolean Retrieval, VSM TF-IDF dengan cosine similarity,
-dan Okapi BM25.
+Mesin pencari lowongan kerja level pemula berbahasa Indonesia. Tiga model temu kembali yang
+**ditulis sendiri** dan dibandingkan pada 400 lowongan Glints dari 10 bidang:
 
-## Persyaratan
+- **Boolean Retrieval** (AND, OR, NOT, kurung, frasa),
+- **Vector Space Model** (TF-IDF + Cosine Similarity),
+- **Okapi BM25**.
 
-- Windows, macOS, atau Linux
-- Python 3.12
-- Node.js 20+
+Proyek UAS Sistem Temu Kembali Informasi, S1 Informatika, UPN "Veteran" Jakarta (tema 4: Job
+Information Retrieval). Spesifikasi lengkap ada di [docs/PRD.md](docs/PRD.md).
 
-## Menjalankan lokal
+> **Panduan lengkap: [docs/PANDUAN.md](docs/PANDUAN.md)** (menjalankan, anotasi M9, deploy Render,
+> hari presentasi, dan masalah umum).
 
-```bash
-# 1. Buat virtual environment Python
-py -3.12 -m venv .venv
-.venv\Scripts\activate
+## Mulai cepat
 
-# 2. Pasang dependensi
-pip install -r requirements-dev.txt
-
-# 3. Pasang dependensi frontend
-npm ci
-
-# 4. Jalankan Next.js dan FastAPI
-npm run dev
-```
-
-Aplikasi tersedia di `http://localhost:3000`. API tersedia di `http://localhost:8000/api`.
-
-macOS/Linux:
+Butuh Node.js **20.9+** dan Python **3.12**.
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
+# 1. Python (pilih salah satu)
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements-dev.txt
+# atau: python3.12 -m venv .venv && .venv/bin/python -m pip install -r requirements-dev.txt
+
+# 2. Frontend dan jalankan
 npm ci
 npm run dev
 ```
 
-## Perintah validasi
+Windows: ganti `.venv/bin/python` dengan `.venv\Scripts\python.exe`. Aplikasi ada di
+<http://localhost:3000>, dokumentasi API di <http://localhost:3000/api/docs>. Venv tidak perlu
+diaktifkan: skrip `npm run` memakainya otomatis.
+
+## Memeriksa
 
 ```bash
-npm run lint
-npm run typecheck
-npm run build
-npm run test:py
-npm run lint:py
+npm run validate
 ```
 
-Korpus, indeks, query uji, dan hasil evaluasi sudah tersedia di repo. Untuk membentuk
-ulang semuanya:
+Menjalankan ESLint, typecheck, ruff (lint dan format), pytest, dan build produksi, sama dengan CI.
+
+## Halaman
+
+| Rute | Isi |
+| :-- | :-- |
+| `/` | Beranda dengan demo hasil teratas saat mengetik |
+| `/cari` | Pencarian Boolean / VSM / BM25, Top-5/10, filter, "Kenapa peringkat ini?", Mode Penilaian |
+| `/bandingkan` | Tiga model berdampingan untuk query yang sama |
+| `/lab` | Setiap tahap preprocessing, bisa dimatikan satu per satu |
+| `/hitung` | Perhitungan manual TF-IDF, cosine, dan BM25 langkah demi langkah |
+| `/evaluasi` | P@5, P@10, R@10, MAP, MRR, nDCG, ablasi, grid BM25 |
+| `/dataset` | Asal data, pipeline, dan contoh sebelum/sesudah preprocessing |
+| `/lowongan/[id]` | Detail lowongan dan istilah TF-IDF paling khas |
+| `/tentang` | Tim, metodologi, pengungkapan AI, referensi |
+
+## Status evaluasi
+
+Label relevansi di `data/eval/qrels.csv` masih **draf AI** (`verified = false`) sampai anotasi
+manusia M9 selesai. Angka di halaman Evaluasi belum boleh masuk laporan. Langkahnya ada di
+[docs/PANDUAN.md](docs/PANDUAN.md#4-m9-anotasi-manusia-langkah-demi-langkah). Pool anotasi yang
+di-commit sudah valid: jangan menjalankan ulang `scripts/make_pool.py`.
+
+## Struktur
+
+```text
+app/ components/ lib/    Next.js 16 (App Router), Tailwind v4
+api/index.py             FastAPI (/api/*)
+ir/                      Mesin IR: preprocess, index, boolean, vsm, bm25, ranking, metrics
+scripts/                 Pembentuk data, indeks, pool, evaluasi, finalisasi anotasi
+data/                    Korpus, indeks, sumber daya, pool, qrels, hasil evaluasi
+tests/                   Tes pytest: IR, API, skrip evaluasi, simulasi alur M9
+docs/                    PRD, panduan, keputusan preprocessing, bahan laporan
+render.yaml vercel.json  Konfigurasi deploy
+```
+
+## Reproduksi dari nol
+
+Korpus, indeks, dan hasil evaluasi sudah ada di repo. Membentuk ulang (hasilnya identik dengan yang
+di-commit, sudah diuji pada clone bersih):
 
 ```bash
-python scripts/build_dataset.py
-python scripts/build_index.py
-python -m scripts.run_evaluation --all
+npm run data:build     # unduh Glints dari Hugging Face (±98 MB), bentuk korpus 400 dokumen
+npm run index:build    # indeks terbalik
+npm run eval           # seluruh evaluasi ke data/results/
 ```
 
-## Anotasi manusia M9
+Sumber data: [alflax77/glints-job-scraping](https://huggingface.co/datasets/alflax77/glints-job-scraping)
+(Hugging Face, lisensi MIT, 75.748 baris). Hanya sampel 400 dokumen yang disimpan, dengan kontak
+dihapus, untuk keperluan akademik nonkomersial.
 
-1. Jalankan `python -m scripts.make_pool` untuk menyimpan pool ke `data/eval/pool/Q*.csv`.
-2. Isi kolom `label_a` dan `label_b` dengan grade `0`, `1`, atau `2` oleh dua anotator.
-3. Untuk semua baris yang berbeda, isi `adjudicated_grade` melalui adjudikasi kelompok.
-4. Jalankan pemeriksaan: `python -m scripts.finalize_qrels --dry-run`.
-5. Setelah semua label lengkap, jalankan:
-   `python -m scripts.finalize_qrels`
-6. Bangun ulang evaluasi:
-   `python -m scripts.run_evaluation --all`
+## Deploy
 
-Untuk tahap anotasi tunggal oleh satu anggota:
+**Render** (yang dipakai): `render.yaml` membuat dua layanan gratis (API dan frontend). Langkah,
+verifikasi, dan penanganan masalah ada di
+[docs/PANDUAN.md](docs/PANDUAN.md#5-deploy-ke-render). **Vercel** juga tersedia lewat
+`vercel.json`; di sana `/api/*` dilayani Python Function `api/index.py`.
 
-```bash
-python -m scripts.finalize_qrels --dry-run --allow-single \
-  --annotator-a "Nama — NIM"
-python -m scripts.finalize_qrels --allow-single \
-  --annotator-a "Nama — NIM"
-```
+## Penggunaan AI
 
-## Struktur utama
-
-- `app/`: halaman Next.js;
-- `components/`: komponen UI;
-- `api/index.py`: entry FastAPI;
-- `ir/`: implementasi preprocessing dan mesin IR;
-- `data/`: korpus, indeks, sumber daya, qrels, dan hasil;
-- `tests/`: unit dan integration test;
-- `docs/`: PRD dan dokumen pendukung laporan.
-
-## Deploy ke Render (gratis)
-
-Repository menyediakan `render.yaml` sebagai Blueprint dengan dua layanan web gratis
-di region Singapore:
-
-- `temukerja-api`: FastAPI dan indeks pencarian;
-- `temu-kerja`: Next.js, dengan `/api/*` diteruskan ke API secara same-origin.
-
-Build frontend memasang devDependencies secara eksplisit karena loader Tailwind
-dibutuhkan saat `next build`, meskipun `NODE_ENV` disetel ke `production`.
-
-Langkah deploy:
-
-1. Push repository ke GitHub.
-2. Di Render, pilih **New → Blueprint** dan hubungkan repository.
-3. Tinjau Blueprint; pastikan kedua layanan menggunakan plan Free dan region Singapore.
-4. Deploy Blueprint dan tunggu kedua layanan berstatus **Live**.
-5. Buka URL frontend `temu-kerja` dan periksa `/api/health`; status harus `ok` dengan
-   400 dokumen.
-
-Blueprint mengisi `API_HOST` frontend dari hostname publik (`RENDER_EXTERNAL_HOSTNAME`)
-layanan API. Jika membuat layanan satu per satu, isi `API_HOST` dengan hostname API saja
-(tanpa `https://`), kemudian deploy ulang frontend.
-
-Render Free menidurkan web service yang tidak menerima trafik selama 15 menit. Request
-pertama setelah tidur dapat membutuhkan sekitar satu menit untuk membangunkan layanan.
-Kuota 750 jam instance gratis per workspace dibagi oleh semua layanan; dua layanan
-berarti kuota gabungan dapat habis lebih cepat bila keduanya aktif terus-menerus.
-
-## Deploy ke Vercel
-
-1. Push repository ke GitHub.
-2. Impor repository melalui Vercel dan pilih framework Next.js.
-3. Deploy dari branch `main`.
-4. Verifikasi:
-   - `GET /api/health`;
-   - pencarian Q01 untuk Boolean, VSM, dan BM25;
-   - halaman `/hitung`;
-   - halaman `/evaluasi`;
-   - Lighthouse untuk target Performance dan Accessibility.
-
-Konfigurasi Vercel tetap tersedia pada `vercel.json`, `.vercelignore`, dan
-`.python-version`. Next.js meneruskan `/api/*` ke uvicorn saat development; di production
-rewrite ditentukan oleh konfigurasi platform deployment.
+Ditulis dengan bantuan AI; pengungkapannya ada di [docs/ai-disclosure.md](docs/ai-disclosure.md).
