@@ -4,12 +4,18 @@ Menggabungkan Top-20 dari VSM default, BM25 default, varian pembobotan VSM,
 dan hasil Boolean (maks 40 acak dengan seed 42), ditambah 5 dokumen acak
 dari luar pool sebagai pemeriksaan kebocoran. Urutan diacak dan asal model
 disembunyikan agar anotator tidak bias.
+
+PERHATIAN: berkas pool adalah tempat anotator mengisi label. Skrip ini menolak menimpa
+berkas yang sudah berisi label (label_a, label_b, atau adjudicated_grade) kecuali dengan
+`--force`. Pool yang di-commit sudah valid; Anda TIDAK perlu menjalankan skrip ini lagi.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import random
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from ir.bm25 import BM25Config, BM25Model
@@ -22,9 +28,51 @@ from ir.ranking import rank_documents
 from ir.vsm import VSMConfig, VSMModel
 
 POOL_DIR: Path = EVAL_DIR / "pool"
+LABEL_COLUMNS = ("label_a", "label_b", "adjudicated_grade")
+FIELDNAMES = ["doc_id", "title", "company", "bidang", "skills", "description", *LABEL_COLUMNS]
 
 
-def main() -> None:
+def order_pool(pool_ids: Iterable[str], leakage: Iterable[str], rng: random.Random) -> list[str]:
+    """Urutan baris pool: diurutkan dulu, baru diacak dengan `rng` ber-seed.
+
+    Mengacak langsung dari `set` membuat urutan bergantung pada hash string per proses
+    (PYTHONHASHSEED), sehingga pool berubah tiap dijalankan.
+    """
+    combined = sorted(set(pool_ids) | set(leakage))
+    rng.shuffle(combined)
+    return combined
+
+
+def protected_pool_files(pool_dir: Path) -> list[Path]:
+    """Berkas pool yang sudah berisi minimal satu label manusia."""
+    protected = []
+    for path in sorted(pool_dir.glob("Q*.csv")):
+        with path.open(encoding="utf-8", newline="") as f:
+            if any(
+                (row.get(col) or "").strip() for row in csv.DictReader(f) for col in LABEL_COLUMNS
+            ):
+                protected.append(path)
+    return protected
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Bentuk pool anotasi Q01-Q15")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Timpa juga berkas pool yang sudah berisi label (menghapus pekerjaan anotasi!)",
+    )
+    args = parser.parse_args(argv)
+
+    protected = protected_pool_files(POOL_DIR) if POOL_DIR.exists() else []
+    if protected and not args.force:
+        names = ", ".join(p.name for p in protected)
+        raise SystemExit(
+            f"Dibatalkan: {len(protected)} berkas pool sudah berisi label manusia ({names}). "
+            "Menjalankan ulang akan menghapusnya. Pool yang ada sudah valid. "
+            "Gunakan --force hanya jika Anda yakin ingin memulai anotasi dari nol."
+        )
+
     corpus = load_corpus(CORPUS_PATH)
     docs = {d["doc_id"]: d for d in corpus}
     posted_at = {d["doc_id"]: d["posted_at"] for d in corpus}
@@ -69,23 +117,11 @@ def main() -> None:
 
         outside = [d for d in index.doc_ids if d not in pool_ids]
         leakage = rng.sample(outside, min(5, len(outside)))
-        combined = list(pool_ids | set(leakage))
-        rng.shuffle(combined)
+        combined = order_pool(pool_ids, leakage, rng)
 
         out_path = POOL_DIR / f"{qid}.csv"
         with out_path.open("w", encoding="utf-8", newline="\n") as out:
-            fieldnames = [
-                "doc_id",
-                "title",
-                "company",
-                "bidang",
-                "skills",
-                "description",
-                "label_a",
-                "label_b",
-                "adjudicated_grade",
-            ]
-            writer = csv.DictWriter(out, fieldnames=fieldnames)
+            writer = csv.DictWriter(out, fieldnames=FIELDNAMES)
             writer.writeheader()
             for doc_id in combined:
                 doc = docs[doc_id]
@@ -97,12 +133,10 @@ def main() -> None:
                         "bidang": doc["bidang"],
                         "skills": doc["skills"],
                         "description": doc["description"][:400].replace("\n", " "),
-                        "label_a": "",
-                        "label_b": "",
-                        "adjudicated_grade": "",
+                        **dict.fromkeys(LABEL_COLUMNS, ""),
                     }
                 )
-        print(f"{qid}: {len(combined)} dokumen -> {out_path.relative_to(EVAL_DIR.parent.parent)}")
+        print(f"{qid}: {len(combined)} dokumen -> {out_path}")
 
 
 if __name__ == "__main__":

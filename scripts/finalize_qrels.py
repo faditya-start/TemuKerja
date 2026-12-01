@@ -1,9 +1,16 @@
-"""Gabungkan anotasi manusia dan buat qrels final untuk M9.
+"""Gabungkan anotasi manusia dan buat qrels final untuk M9 (PRD §8.3).
+
+Tiga mode, ditentukan otomatis dari isi pool:
+  two_annotators  semua baris dinilai A dan B (tanpa --allow-single wajib begini)
+  mixed           --allow-single; sebagian baris dinilai A dan B (mis. 5 dari 15 query),
+                  sisanya hanya A. Cohen's kappa dihitung pada baris yang dinilai dua orang.
+  single          --allow-single; hanya A. Kappa tidak dapat dihitung.
 
 Penggunaan:
-  1. Dua anggota mengisi kolom label_a dan label_b pada data/eval/pool/Q*.csv.
-  2. Jalankan: python -m scripts.finalize_qrels
-  3. Selesaikan baris konflik pada kolom adjudicated_grade (jika ada), lalu jalankan ulang.
+  1. Anotator mengisi label_a (dan label_b) pada data/eval/pool/Q*.csv dengan 0, 1, atau 2.
+  2. Periksa progres:  python -m scripts.finalize_qrels --dry-run [opsi]
+  3. Baris yang A dan B-nya berbeda: isi adjudicated_grade setelah didiskusikan bersama.
+  4. Tulis hasil:      python -m scripts.finalize_qrels [opsi]
 """
 
 from __future__ import annotations
@@ -11,6 +18,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from collections.abc import Sequence
 
 from ir.config import EVAL_DIR
 from ir.metrics import cohen_kappa
@@ -18,6 +26,7 @@ from ir.metrics import cohen_kappa
 POOL_DIR = EVAL_DIR / "pool"
 OUT_PATH = EVAL_DIR / "qrels.csv"
 REPORT_PATH = EVAL_DIR / "agreement.json"
+QRELS_FIELDS = ["query_id", "doc_id", "grade", "annotator_a", "annotator_b", "verified"]
 
 
 def _grade(value: str) -> int | None:
@@ -29,7 +38,7 @@ def _grade(value: str) -> int | None:
     return int(value)
 
 
-def main() -> None:
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Finalisasi qrels anotasi manusia M9")
     parser.add_argument(
         "--dry-run",
@@ -39,28 +48,34 @@ def main() -> None:
     parser.add_argument(
         "--allow-single",
         action="store_true",
-        help="Izinkan satu anotator; Cohen's κ dilaporkan null",
+        help="Izinkan baris yang hanya dinilai anotator A (mode single/mixed)",
     )
     parser.add_argument(
         "--annotator-a",
         default="annotator_a",
-        help="Identitas anotator A yang ditulis ke qrels",
+        help='Identitas anotator A yang ditulis ke qrels, mis. "Nama - NIM"',
     )
     parser.add_argument(
         "--annotator-b",
-        default="",
-        help="Identitas anotator B, kosong untuk anotasi tunggal",
+        default="annotator_b",
+        help="Identitas anotator B (ditulis hanya pada baris yang memang dinilai B)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    label_a: list[int] = []
-    label_b: list[int] = []
+    pool_files = sorted(POOL_DIR.glob("Q*.csv"))
+    if not pool_files:
+        raise SystemExit(f"Tidak ada berkas pool Q*.csv di {POOL_DIR}. qrels.csv tidak diubah.")
+
+    pairs_a: list[int] = []  # label pada baris yang dinilai dua orang
+    pairs_b: list[int] = []
+    n_annotated = 0
     rows: list[dict[str, str]] = []
     conflicts: list[dict[str, str]] = []
     incomplete: list[str] = []
+    query_all_double: dict[str, bool] = {}
     total = 0
 
-    for pool_path in sorted(POOL_DIR.glob("Q*.csv")):
+    for pool_path in pool_files:
         query_id = pool_path.stem
         with pool_path.open(encoding="utf-8", newline="") as f:
             pool_rows = list(csv.DictReader(f))
@@ -69,6 +84,7 @@ def main() -> None:
         if "label_a" not in fieldnames or "label_b" not in fieldnames:
             raise ValueError(f"{pool_path} tidak memiliki kolom label_a dan label_b")
 
+        query_all_double[query_id] = bool(pool_rows)
         for item in pool_rows:
             total += 1
             doc_id = item["doc_id"]
@@ -76,15 +92,21 @@ def main() -> None:
             b = _grade(item.get("label_b", ""))
             if a is None or (b is None and not args.allow_single):
                 incomplete.append(f"{query_id}/{doc_id}: label manusia belum lengkap")
+                query_all_double[query_id] = False
                 continue
 
-            label_a.append(a)
-            if b is not None:
-                label_b.append(b)
+            n_annotated += 1
+            if b is None:
+                query_all_double[query_id] = False
+            else:
+                pairs_a.append(a)
+                pairs_b.append(b)
+
             adjudicated = item.get("adjudicated_grade", "").strip()
             resolved = _grade(adjudicated) if adjudicated else None
 
-            if b is not None and a != b and resolved is None:
+            disagree = b is not None and a != b
+            if disagree and resolved is None:
                 conflicts.append(
                     {
                         "query_id": query_id,
@@ -93,9 +115,8 @@ def main() -> None:
                         "label_b": str(b),
                     }
                 )
-
             final_grade = resolved if resolved is not None else a
-            if b is not None and a != b and resolved is None:
+            if disagree and resolved is None:
                 final_grade = None
             rows.append(
                 {
@@ -103,40 +124,49 @@ def main() -> None:
                     "doc_id": doc_id,
                     "grade": "" if final_grade is None else str(final_grade),
                     "annotator_a": args.annotator_a,
-                    "annotator_b": args.annotator_b,
+                    "annotator_b": args.annotator_b if b is not None else "",
                     "verified": "true" if final_grade is not None else "false",
                 }
             )
 
-    kappa = (
-        cohen_kappa(label_a, label_b, weighted=True)
-        if not args.allow_single
-        and len(label_a) == len(label_b)
-        and label_a
-        else None
-    )
+    n_double = len(pairs_a)
+    if not args.allow_single or n_double == n_annotated and n_double > 0:
+        mode = "two_annotators"
+    elif n_double == 0:
+        mode = "single"
+    else:
+        mode = "mixed"
+
+    kappa = cohen_kappa(pairs_a, pairs_b, weighted=True) if n_double else None
     agreement = (
-        sum(a == b for a, b in zip(label_a, label_b, strict=True)) / len(label_a)
-        if not args.allow_single and label_a
-        else 0.0
+        sum(x == y for x, y in zip(pairs_a, pairs_b, strict=True)) / n_double if n_double else None
     )
+    fully_double = sorted(q for q, ok in query_all_double.items() if ok)
     report = {
-        "mode": "single" if args.allow_single else "two_annotators",
+        "mode": mode,
         "total_pool": total,
-        "annotated": len(label_a),
+        "annotated": n_annotated,
         "incomplete": len(incomplete),
         "conflicts": len(conflicts),
-        "agreement_rate": round(agreement, 6),
+        "double_annotated": n_double,
+        "double_annotated_share": round(n_double / total, 6) if total else 0.0,
+        "total_queries": len(query_all_double),
+        "fully_double_annotated_queries": fully_double,
+        "agreement_rate": round(agreement, 6) if agreement is not None else None,
         "weighted_kappa": round(kappa, 6) if kappa is not None else None,
         "conflict_rows": conflicts,
         "incomplete_rows": incomplete[:100],
     }
 
     print(
-        f"Pool={total}, anotasi lengkap={len(label_a)}, "
+        f"Pool={total}, anotasi lengkap={n_annotated}, "
         f"konflik={len(conflicts)}, incomplete={len(incomplete)}"
     )
-    if kappa is not None:
+    print(
+        f"Mode={mode}, dinilai dua anotator={n_double} baris, "
+        f"query penuh dua anotator={len(fully_double)}/{len(query_all_double)}"
+    )
+    if kappa is not None and agreement is not None:
         print(f"Agreement={agreement:.4f}, weighted Cohen's κ={kappa:.4f}")
 
     if args.dry_run:
@@ -151,16 +181,14 @@ def main() -> None:
         raise SystemExit(f"Jumlah qrels ({len(rows)}) tidak sama dengan pool ({total}).")
 
     with OUT_PATH.open("w", encoding="utf-8", newline="\n") as f:
-        writer = csv.DictWriter(
-            f,
-            fieldnames=["query_id", "doc_id", "grade", "annotator_a", "annotator_b", "verified"],
-        )
+        writer = csv.DictWriter(f, fieldnames=QRELS_FIELDS)
         writer.writeheader()
         writer.writerows(rows)
 
     REPORT_PATH.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     print(f"Tersimpan: {OUT_PATH}")
     print(f"Tersimpan: {REPORT_PATH}")

@@ -2,17 +2,28 @@
 
 Semua baris ditandai `annotator_a = "ai_draft"` dan `verified = false`.
 Angka dari draf ini TIDAK boleh masuk laporan sebelum diverifikasi manusia (M9).
+
+Catatan: label draf dihitung dari kecocokan kata query dengan judul/isi, yaitu sinyal yang
+sama dengan yang dipakai VSM dan BM25 untuk mencari. Karena itu draf ini bias ke model
+leksikal dan hanya layak untuk menguji pipeline, bukan untuk menilai kualitas model.
+
+Skrip ini menolak menimpa qrels.csv yang sudah berisi label terverifikasi
+(`verified = true`) kecuali dengan `--force`.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
+from collections.abc import Sequence
 from pathlib import Path
 
 from ir.config import EVAL_DIR
 from ir.preprocess import analyze
 
 POOL_DIR: Path = EVAL_DIR / "pool"
+QUERIES_PATH: Path = EVAL_DIR / "queries.csv"
+QRELS_PATH: Path = EVAL_DIR / "qrels.csv"
 
 
 def _score_pair(qid: str, query: str, title: str, skills: str, description: str) -> int:
@@ -42,8 +53,29 @@ def _score_pair(qid: str, query: str, title: str, skills: str, description: str)
     return 0
 
 
-def main() -> None:
-    with (EVAL_DIR / "queries.csv").open(encoding="utf-8", newline="") as f:
+def has_verified_rows(path: Path) -> bool:
+    if not path.exists():
+        return False
+    with path.open(encoding="utf-8", newline="") as f:
+        return any((r.get("verified") or "").strip().lower() == "true" for r in csv.DictReader(f))
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Buat qrels draf AI (hanya untuk uji pipeline)")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Timpa qrels.csv walau sudah berisi label terverifikasi (menghapus hasil M9!)",
+    )
+    args = parser.parse_args(argv)
+
+    if has_verified_rows(QRELS_PATH) and not args.force:
+        raise SystemExit(
+            f"Dibatalkan: {QRELS_PATH.name} sudah berisi label terverifikasi (verified = true). "
+            "Draf AI akan menimpanya. Gunakan --force hanya jika memang ingin membuangnya."
+        )
+
+    with QUERIES_PATH.open(encoding="utf-8", newline="") as f:
         queries = {r["query_id"]: r["query"] for r in csv.DictReader(f)}
 
     rows: list[dict[str, str]] = []
@@ -74,8 +106,7 @@ def main() -> None:
                     }
                 )
 
-    out_path = EVAL_DIR / "qrels.csv"
-    with out_path.open("w", encoding="utf-8", newline="\n") as out:
+    with QRELS_PATH.open("w", encoding="utf-8", newline="\n") as out:
         writer = csv.DictWriter(
             out,
             fieldnames=["query_id", "doc_id", "grade", "annotator_a", "annotator_b", "verified"],
@@ -83,7 +114,7 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(rows)
 
-    print(f"Tersimpan {len(rows)} baris draf AI -> {out_path} (distribusi: {counts})")
+    print(f"Tersimpan {len(rows)} baris draf AI -> {QRELS_PATH} (distribusi: {counts})")
 
 
 if __name__ == "__main__":
