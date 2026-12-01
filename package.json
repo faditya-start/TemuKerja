@@ -17,7 +17,8 @@
     "index:build": "node scripts/py.mjs scripts/build_index.py",
     "eval": "node scripts/py.mjs -m scripts.run_evaluation --all",
     "qrels:status": "node scripts/py.mjs -m scripts.finalize_qrels --dry-run --allow-single",
-    "qrels:finalize": "node scripts/py.mjs -m scripts.finalize_qrels --allow-single"
+    "qrels:finalize": "node scripts/py.mjs -m scripts.finalize_qrels --allow-single",
+    "labels:merge": "node scripts/py.mjs -m scripts.merge_labels"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
