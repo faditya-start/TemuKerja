@@ -8,6 +8,12 @@ services:
     startCommand: uvicorn api.index:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     autoDeploy: true
+    envVars:
+      # Dipin ke versi yang diuji (CI dan lokal). Tanpa ini Render memakai versi bawaannya,
+      # yang bisa terlalu baru: pydantic-core 2.33.2 belum punya wheel untuk Python 3.14
+      # sehingga pip harus mengompilasi dari sumber (butuh Rust, lambat, rawan gagal).
+      - key: PYTHON_VERSION
+        value: 3.12.8
 
   - type: web
     name: temu-kerja
