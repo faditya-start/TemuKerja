@@ -203,6 +203,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     print(f"{'Query':<7}{'Baris':>5}{'A':>6}{'B':>6}{'Konflik':>9}")
     for qid, s in progress.items():
         print(f"{qid:<7}{s['rows']:>5}{s['a']:>6}{s['b']:>6}{s['conflicts']:>9}")
+    if conflicts:
+        print()
+        print(f"Konflik yang perlu adjudikasi ({len(conflicts)}): isi kolom adjudicated_grade")
+        for c in conflicts[:40]:
+            print(f"  {c['query_id']}/{c['doc_id']}  A={c['label_a']}  B={c['label_b']}")
+        if len(conflicts) > 40:
+            print(f"  ... dan {len(conflicts) - 40} lainnya")
     print()
     print(
         f"Pool={total}, anotasi lengkap={n_annotated}, "

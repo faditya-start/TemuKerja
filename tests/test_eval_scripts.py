@@ -271,6 +271,9 @@ def test_progress_table_shows_per_query_counts(fin_env, capsys):
     lines = {ln.split()[0]: ln.split() for ln in out.splitlines() if ln.startswith("Q0")}
     assert lines["Q01"][1:] == ["3", "2", "2", "1"]  # baris, A terisi, B terisi, konflik
     assert lines["Q02"][1:] == ["1", "1", "0", "0"]
+    # baris yang harus diadjudikasi ikut dicetak, lengkap dengan label A dan B
+    assert "Q01/JOB-0002  A=1  B=0" in out
+    assert "JOB-0001" not in out.split("Konflik yang perlu adjudikasi")[1]  # baris setuju tak ikut
 
 
 def test_per_query_annotator_names_are_recorded_truthfully(fin_env, monkeypatch):
