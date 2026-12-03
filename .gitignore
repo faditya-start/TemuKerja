@@ -59,3 +59,4 @@ data/raw/*.parquet
 .idea/
 .vscode/
 !.env.example
+docs/linkedin/
